@@ -356,7 +356,7 @@ export default function HomeEditorial() {
 </h2>
 </div>
 <p className="he-42c9249ac">
-{tx("Explora el pensamiento del Ing. Marcos Constandse Madrazo a través de sus seis libros disponibles.")}
+{tx("Explora el pensamiento del Ing. Marcos Constandse Madrazo a través de sus libros.")}
 </p>
 </div>
 <div className="he-a9bef34c5 he-grid">
@@ -364,7 +364,7 @@ export default function HomeEditorial() {
   const book = bookForLanguage(source, language, t);
   return <article key={book.id} className="he-ff96ce4f1 he-row">
 <Link href={`/libros/${book.id}`}><img width="600" height="900" src={book.coverImage} alt={`${tx("Portada de")} ${book.title}`} loading="lazy" className="he-211d92610 he-sized" /></Link>
-<div className="he-355eeddb9"><span className="he-59f40951f">{String(index + 1).padStart(2, '0')}</span>
+<div className="he-355eeddb9"><span className="he-59f40951f">{String(book.collectionNumber ?? index + 1).padStart(2, '0')}</span>
 <h3 className="he-269aa0047 he-h3"><Link href={`/libros/${book.id}`}>{book.title}</Link></h3>
 {language === 'en' ? <p className="he-d30482db2">{book.subtitle}</p> : null}
 <p className="he-d30482db2">{book.excerpt}</p>

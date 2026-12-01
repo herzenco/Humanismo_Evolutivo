@@ -112,10 +112,8 @@ export const publicCopy: Record<string, string> = {
   'PREGUNTAS': 'QUESTIONS',
   'Y DIÁLOGO': 'AND DIALOGUE',
   'Preguntar también es evolucionar.': 'To ask is also to evolve.',
-  '10 títulos · 6 obras disponibles y 4 próximamente. Explora el pensamiento del Ing. Marcos Constandse Madrazo a través de sus libros.':
-    '10 titles · 6 books available and 4 coming soon. Explore the thought of Engineer Marcos Constandse Madrazo through his books.',
-  'Explora el pensamiento del Ing. Marcos Constandse Madrazo a través de sus seis libros disponibles.':
-    'Explore the thought of Engineer Marcos Constandse Madrazo through his six available books.',
+  'Explora el pensamiento del Ing. Marcos Constandse Madrazo a través de sus libros.':
+    'Explore Marcos Constandse Madrazo’s ideas through his books.',
   'Explorar el libro': 'Explore the book',
   'Consulta los resúmenes y elige por dónde comenzar.': 'Read the summaries and choose where to begin.',
   'Ver los resúmenes\n': 'View the summaries\n',
