@@ -2,7 +2,7 @@ import { homeVideos } from '../config/home-videos';
 import { videos } from './media';
 import { events } from './events';
 
-type Category = 'introductions' | 'documentaries' | 'events';
+type Category = 'introductions' | 'documentaries' | 'events' | 'questions';
 export type LibraryVideo = {
   id: string; title: string; description: string; category: Category;
   poster: string; duration?: string;
@@ -24,6 +24,16 @@ export function videoLibrary(t: (key: string) => string, language: 'es' | 'en'):
     ...videos.map(video => ({ id:`video-${video.id}`,title:t(video.titleKey),description:t(video.descriptionKey),category:'events' as const,youtubeId:youtubeId(video.videoUrl),poster:video.imageUrl,duration:video.duration })),
     ...events.filter(event => event.videoUrl).map(event => ({ id:`event-${event.id}`,title:t(event.titleKey),description:t(event.descriptionKey),category:'events' as const,youtubeId:youtubeId(event.videoUrl!),poster:event.imageUrl })),
   ];
+  if (homeVideos.tutorial.youtubeId) {
+    entries.splice(2, 0, {
+      id: 'tutorial',
+      title: es ? 'Descubre todo su contenido' : 'Explore the website',
+      description: es ? 'Un recorrido por el sitio de Humanismo Evolutivo.' : 'A tour of the Evolutionary Humanism website.',
+      category: 'introductions',
+      youtubeId: homeVideos.tutorial.youtubeId,
+      poster: '/design/d9ef2c3feb3964e9f2f4951421e08277.webp',
+    });
+  }
   const seen = new Set<string>();
   return entries.filter(video => {
     const source = video.src || `youtube:${video.youtubeId}`;
