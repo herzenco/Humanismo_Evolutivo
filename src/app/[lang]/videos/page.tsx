@@ -1,8 +1,10 @@
-import { readQaResources } from '@/lib/qa-resources';
+import { getQuestions, readQaResources } from '@/lib/qa-resources';
 import { notFound } from 'next/navigation';
 import MediaHero, { mediaDescription } from '@/components/design/MediaHero';
 import VideoLibrary from '@/components/design/VideoLibrary';
 import PageWrapper from '@/components/layout/PageWrapper';
+import { publishedQuestions } from '@/data/questions';
+import { videoDuration, type LibraryVideo } from '@/data/video-library';
 import { pageMetadata } from '@/lib/seo';
 import { isLanguage } from '@/lib/site';
 
@@ -17,13 +19,27 @@ export async function generateMetadata({ params }: Props) {
 export default async function VideosPage({ params }: Props) {
   const { lang } = await params;
   if (!isLanguage(lang)) notFound();
-  const changes = await readQaResources('videos');
+  const [changes, questions] = await Promise.all([readQaResources('videos'), getQuestions()]);
+  const englishTitles = new Map(questions.map(question => [question.number, question.titleEn]));
+  const questionVideos = publishedQuestions(questions).flatMap((question): LibraryVideo[] => {
+    const videos = question.videos ?? [];
+    const title = lang === 'en' ? englishTitles.get(question.number) ?? question.title : question.title;
+    return videos.map(video => ({
+      id: `question-${question.number}-${video.src}`,
+      title: videos.length > 1 ? `${title} · ${video.label}` : title,
+      description: question.description,
+      category: 'questions',
+      src: video.src,
+      poster: video.poster,
+      duration: videoDuration(video.durationSeconds),
+    }));
+  });
   return <PageWrapper>
     <MediaHero kind="videos" language={lang} />
     <section className="design-media-list">
       <div className="design-content-width">
         <div className="design-section-heading"><h2>{lang === 'es' ? 'Ideas que nos conectan' : 'Ideas that connect us'}</h2></div>
-        <VideoLibrary changes={changes} />
+        <VideoLibrary changes={changes} questionVideos={questionVideos} />
       </div>
     </section>
   </PageWrapper>;

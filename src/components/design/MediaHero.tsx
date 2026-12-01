@@ -1,4 +1,4 @@
-import { Headphones, Video } from 'lucide-react';
+import { Clapperboard, Headphones } from 'lucide-react';
 import type { Language } from '@/lib/site';
 
 const descriptions = {
@@ -18,7 +18,7 @@ export function mediaDescription(kind: keyof typeof descriptions, language: Lang
 
 export default function MediaHero({ kind, language }: { kind: keyof typeof descriptions; language: Language }) {
   const podcasts = kind === 'podcasts';
-  const Icon = podcasts ? Headphones : Video;
+  const Icon = podcasts ? Headphones : Clapperboard;
   return <section className="design-media-hero">
     <div className="design-content-width design-split">
       <div>

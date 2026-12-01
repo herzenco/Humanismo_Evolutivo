@@ -104,13 +104,13 @@ export default async function CoursePage({ params }: Props) {
         <h2 id="course-lesson-plan">{en ? 'Lesson plan' : 'Plan de clases'}</h2>
         {lessonPlan.reference ? <p>{en ? 'Reference material from the May 2026 combined plan.' : 'Material de referencia del plan combinado de mayo de 2026.'}</p> : null}
         {en ? <p>The lesson titles are in Spanish.</p> : null}
-        <details>
-          <summary>{en ? 'Lesson topics' : 'Temas por clase'} ({lessonPlan.lessons.length})</summary>
-          <ol lang="es">{lessonPlan.lessons.map((lesson, index) => <li key={index}>
-            <strong>{lesson.title}</strong>
-            {lesson.topics ? <p>{lesson.topics}</p> : null}
-          </li>)}</ol>
-        </details>
+        <ol className={styles.lessonCards} role="list">
+          {lessonPlan.lessons.slice(0, 5).map((lesson, index) => <li key={index}>
+            <span className="design-eyebrow">{en ? 'Class' : 'Clase'} {index + 1}</span>
+            <h3 lang="es">{lesson.title}</h3>
+            {lesson.topics ? <p lang="es">{lesson.topics}</p> : null}
+          </li>)}
+        </ol>
       </section> : null}
 
       {preview.objectives ? <section className={styles.courseObjectives} aria-labelledby="course-objectives">

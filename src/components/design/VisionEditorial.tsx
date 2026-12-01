@@ -43,7 +43,7 @@ export default function VisionEditorial() { return <Tabs defaultValue="vision" c
 </figure>
 </section>
 <TabsContent value="vision">
-<section className="he-d0cf40f13 he-row vision-reading-layout">
+<section className="vision-reading-layout">
 <aside aria-label="Índice del ensayo" className="he-1370fe7e3 he-sized">
 <div className="he-977bcbd7b">
 {"EN ESTE ENSAYO"}
@@ -51,7 +51,7 @@ export default function VisionEditorial() { return <Tabs defaultValue="vision" c
 <nav aria-label="Secciones">
 <ol className="he-56456cf8a">
 <li>
-<a href="#la-fuente" aria-current="location" className="he-193721511 he-row">
+<a href="#la-fuente" className="he-0565b12eb he-row">
 <span className="he-f81690672 he-sized">
 
 </span>
@@ -354,7 +354,7 @@ export default function VisionEditorial() { return <Tabs defaultValue="vision" c
 </article>
 </section>
 </TabsContent>
-<TabsContent value="credo" className="design-content-width vision-creed-panel">
-  <PersonalCreed title="Credo personal" />
+<TabsContent value="credo">
+  <PersonalCreed title="Credo personal" showEssayIndex />
 </TabsContent>
 </Tabs>; }
