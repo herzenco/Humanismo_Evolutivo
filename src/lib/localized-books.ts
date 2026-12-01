@@ -3,6 +3,7 @@ import { translations } from '@/data/translations';
 const prefixes: Record<string, string> = {
   'yo-soy-nosotros': 'yosoynosotros', 'ecologia-y-espiritualidad': 'ecologia', 'dejalo-ser': 'dejaloser',
   'lo-mejor-esta-por-venir': 'lomejor', 'el-arte-de-ser-empresario': 'elarte',
+  'humanismo-evolutivo-transpersonal': 'humanismo',
 };
 export function localizeBook(book: Book, t: (key: string) => string): Book {
   if (book.managed) return book;

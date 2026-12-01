@@ -64,6 +64,15 @@ const originalBooks = [
     pages: '246',
     keywords: ['Empresarial', 'Ética', 'Liderazgo', 'Evolución', 'Bien común'],
     downloadAvailable: true
+  },
+  {
+    id: 'humanismo-evolutivo-transpersonal',
+    title: 'Humanismo Evolutivo Transpersonal',
+    author: 'Marcos Constandse Madrazo',
+    year: '2026',
+    pages: '103',
+    keywords: ['Transpersonal', 'Filosofía', 'Conciencia', 'Evolución', 'Ética', '51 preguntas'],
+    downloadAvailable: true
   }
 ];
 
@@ -76,7 +85,6 @@ export const bookCovers: Record<string, string> = Object.fromEntries(books.map(b
 export const upcomingBooks = [
   { id: 'biografia-mcm', title: 'Biografía MCM' },
   { id: 'los-jardines', title: 'Los jardines de Humanismo Evolutivo Transpersonal' },
-  { id: 'introduccion-al-pensamiento-filosofico', title: 'Introducción al Pensamiento Filosófico del Humanismo Evolutivo Transpersonal', questions: true },
   { id: 'introduccion-a-la-filosofia-de-occidente', title: 'Introducción a la Filosofía de Occidente' },
   { id: 'iniciacion-a-la-antropologia', title: 'Iniciación a la Antropología' },
 ];
