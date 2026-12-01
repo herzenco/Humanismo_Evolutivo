@@ -73,8 +73,8 @@ export default function HomeEditorial() {
 </figcaption>
 </figure>
 </section>
-<section aria-labelledby="hub-title" className="he-65fbe60ac he-row">
-<div className="he-37f350293 he-sized">
+<section aria-labelledby="hub-title" className="home-content-hub">
+<div className="home-content-intro">
 <h2 id="hub-title" className="he-5865219a8 he-h2">
 {tx("Explora, conoce y profundiza a través de estos 8 contenidos:")}
 </h2>
@@ -82,7 +82,7 @@ export default function HomeEditorial() {
 </div>
 <ol id="contenidos" aria-label={tx("Los 8 contenidos")} className="home-content-buttons">
 {hub.map(([id, label], index) => {
-  const content = <><span className="home-content-number">{index + 1}</span><span>{label}</span><span className="home-content-arrow" aria-hidden="true">↗</span></>;
+  const content = <><span className="home-content-number">{index + 1}</span><span className="home-content-label">{label}</span><span className="home-content-arrow" aria-hidden="true">↗</span></>;
   return <li key={id}><a href={`#${id}`} className="home-content-button" onClick={id === 's1' ? openPhilosophersVideo : undefined}>{content}</a></li>;
 })}
 </ol>

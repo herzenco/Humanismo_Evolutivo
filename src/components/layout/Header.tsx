@@ -84,6 +84,7 @@ export default function Header() {
       </div>
     </div>
     {open ? <nav id="site-mobile-nav" className="site-mobile-nav" aria-label="Menú principal">
+      <Link className="site-mobile-search" href="/buscar" onClick={() => setOpen(false)}><Search size={19} aria-hidden="true" />{language === 'es' ? 'Buscar' : 'Search'}</Link>
       {links.map(([label, href]) => <Link key={href} href={href} aria-current={pathname === href ? 'page' : undefined} onClick={() => setOpen(false)}>{label}</Link>)}
       <ResourcesNavigation onNavigate={() => setOpen(false)} />
       {<Link href={EDUCATION_WAITLIST_URL} onClick={() => setOpen(false)}><GraduationCap size={19} />{language === 'es' ? 'Portal educativo' : 'Education portal'}</Link>}

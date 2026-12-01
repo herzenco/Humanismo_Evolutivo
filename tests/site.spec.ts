@@ -195,6 +195,84 @@ test('home controls retain names from their visible content', async ({ page }) =
   await expect(page.locator('a[href*="biografia-mcm"]')).toHaveCount(0);
 });
 
+test('homepage cards fit phone and tablet widths without colliding with their arrows', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem(`welcomeVideoSeen:${homeVideos.introduction.id}`, 'true'));
+  for (const width of [320, 639, 640, 768, 925, 1024, 1100]) {
+    await page.setViewportSize({ width, height: 925 });
+    await page.goto('/');
+    const links = page.locator('#contenidos a');
+    await expect(links).toHaveCount(8);
+    const metrics = await links.evaluateAll(items => {
+      const cardsFit = items.every(item => {
+        const box = item.getBoundingClientRect();
+        const label = item.querySelector('.home-content-label')!;
+        const arrow = item.querySelector('.home-content-arrow')!.getBoundingClientRect();
+        const range = document.createRange();
+        range.selectNodeContents(label);
+        return [...range.getClientRects()].every(line => line.left >= box.left && line.right <= arrow.left + 1);
+      });
+      return { cardsFit, sharedRow: items[0].getBoundingClientRect().top === items[1].getBoundingClientRect().top };
+    });
+    expect(metrics, `Homepage at ${width}px`).toEqual({ cardsFit: true, sharedRow: width >= 640 });
+    if (width === 925) {
+      const heading = await page.locator('#hub-title').boundingBox();
+      const cards = await page.locator('#contenidos').boundingBox();
+      expect(heading!.y + heading!.height).toBeLessThan(cards!.y);
+      expect(cards!.width).toBeGreaterThan(800);
+    }
+  }
+});
+
+test('public page templates fit narrow phones and tablets, including the open mobile menu', async ({ page }) => {
+  test.setTimeout(90000);
+  const routes = ['/', '/autor', '/vision', '/jardines', '/eventos', '/eventos/smge-2025', '/contacto', '/libros', '/libros/yo-soy-nosotros', '/clases', '/clases/introduccion-a-la-filosofia', '/videos', '/podcasts', '/medios/yo-soy-nosotros/introduccion-yo-soy-nosotros', '/resources', '/boletin', '/51preguntas', '/51preguntas/pregunta_51', '/buscar?q=filosofia', '/privacidad'];
+  for (const width of [320, 390, 768, 925, 1024]) {
+    await page.setViewportSize({ width, height: 725 });
+    for (const route of routes) {
+      const response = await page.goto(route, { waitUntil: 'domcontentloaded' });
+      expect(response?.ok(), route).toBe(true);
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      expect(overflow, `${route} at ${width}px`).toBeLessThanOrEqual(1);
+      const clipped = await page.locator('main h1, main h2, main h3').evaluateAll(headings => headings
+        .filter(heading => heading.clientWidth > 1 && heading.scrollWidth > heading.clientWidth + 3)
+        .map(heading => heading.textContent));
+      expect(clipped, `Clipped headings on ${route} at ${width}px`).toEqual([]);
+    }
+  }
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto('/libros');
+  await page.getByRole('button', { name: 'Abrir menú' }).click();
+  const mobile = page.getByRole('navigation', { name: 'Menú principal' });
+  await expect(mobile.getByRole('link', { name: 'Buscar' })).toHaveAttribute('href', '/buscar');
+  await mobile.getByText('Recursos').click();
+  await expect(mobile.getByRole('link', { name: 'Preguntas' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  // The first Escape closes the disclosure and the second closes the menu.
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('button', { name: 'Abrir menú' })).toBeFocused();
+});
+
+test('video and download dialogs stay inside a short landscape viewport', async ({ page }) => {
+  await page.setViewportSize({ width: 568, height: 320 });
+  await page.addInitScript(() => localStorage.setItem(`welcomeVideoSeen:${homeVideos.introduction.id}`, 'true'));
+  for (const [route, trigger] of [
+    ['/', 'Ver el video de los tres filósofos'],
+    ['/libros', 'Descargar libro (PDF)'],
+  ]) {
+    await page.goto(route);
+    await page.getByRole('button', { name: trigger, exact: true }).first().click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toBeVisible();
+    await expect.poll(() => dialog.evaluate(node => {
+      const { top, right, bottom, left } = node.getBoundingClientRect();
+      return top >= 0 && right <= innerWidth + 1 && bottom <= innerHeight + 1 && left >= 0;
+    })).toBe(true);
+    await expect(dialog.getByRole('button', { name: 'Cerrar' })).toBeInViewport();
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+  }
+});
+
 test('old language preferences do not break hydration and language navigation preserves the page', async ({ page }) => {
   const errors: string[] = []; page.on('pageerror', error => errors.push(error.message));
   await page.addInitScript(() => localStorage.setItem('language', 'en'));

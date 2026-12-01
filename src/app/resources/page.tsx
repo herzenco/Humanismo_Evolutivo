@@ -38,7 +38,7 @@ export default async function ResourcesPage() {
             <p className="mb-6 text-sm font-medium uppercase tracking-[0.3em] text-gold">
               Ideas para una conciencia en evolución
             </p>
-            <h1 className="font-heading text-6xl font-light leading-none md:text-8xl">
+            <h1 className={`font-heading font-light leading-none ${styles.title}`}>
               Revista de Humanismo Evolutivo
             </h1>
             <p className="mx-auto mt-8 max-w-3xl text-xl font-light leading-relaxed text-white/80 md:text-2xl">

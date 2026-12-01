@@ -370,13 +370,18 @@ body { font-family:'Source Sans 3',system-ui,sans-serif; background:#FAF7EF; col
  .editorial .he-af487b7eb { font-size:42px; overflow-wrap:anywhere; }
 }
 /* Homepage review: navigable content cards and responsive author portrait. */
+.editorial > .home-content-hub {
+ display:grid; grid-template-columns:minmax(0,2fr) minmax(0,3fr); align-items:center;
+ gap:clamp(28px,4vw,56px); padding-block:clamp(36px,6vw,72px); background:#FAF7EF;
+}
+.home-content-intro { display:grid; justify-items:start; gap:clamp(16px,2.5vw,28px); }
 .editorial .home-content-buttons {
  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px;
- flex:1; min-width:0; margin:0; padding:0; list-style:none;
+ min-width:0; margin:0; padding:0; list-style:none;
 }
 .home-content-buttons li { min-width:0; }
 .editorial .home-content-button {
- display:flex; align-items:center; gap:12px; min-height:82px; height:100%;
+ display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:12px; min-height:82px; height:100%;
  padding:14px 16px; border:1px solid #B9CCAC; border-radius:16px;
  background:#fff; color:#173F2C; font-size:16px; line-height:1.35; font-weight:600;
  box-shadow:0 3px 0 #173F2C12; text-decoration:none;
@@ -384,8 +389,13 @@ body { font-family:'Source Sans 3',system-ui,sans-serif; background:#FAF7EF; col
 }
 .editorial .home-content-button:hover { background:#EAF0E1; border-color:#2F6B45; box-shadow:0 5px 12px #173F2C12; transform:translateY(-2px); filter:none; }
 .editorial .home-content-button:active { transform:translateY(0); box-shadow:none; }
-.home-content-number { width:38px; height:38px; flex-shrink:0; border-radius:50%; display:grid; place-items:center; background:#173F2C; color:#fff; font-family:'Cormorant Garamond',serif; font-size:22px; font-weight:700; }
-.home-content-arrow { margin-left:auto; color:#2F6B45; font-size:22px; flex-shrink:0; }
+.home-content-number { inline-size:clamp(36px,4.5vw,46px); aspect-ratio:1; border-radius:50%; display:grid; place-items:center; background:#173F2C; color:#fff; font-family:'Cormorant Garamond',serif; font-size:clamp(23px,3vw,30px); font-weight:700; }
+.home-content-label { overflow-wrap:anywhere; }
+.home-content-arrow { color:#2F6B45; font-size:22px; line-height:1; }
+@media (orientation:landscape) and (max-height:480px) {
+ .site-video-dialog { max-width:min(56rem,max(20rem,calc(177.78dvh - 12rem))); }
+ .site-video-dialog [role="heading"],.site-video-dialog h2 { font-size:22px; line-height:1.2; }
+}
 .editorial #sobre-el-autor { display:grid; grid-template-columns:minmax(0,440px) minmax(0,1fr); gap:72px; align-items:center; }
 .editorial #sobre-el-autor .home-author-portrait { margin:0; width:100%; min-width:0; }
 .editorial #sobre-el-autor .home-author-portrait-frame { width:100%; height:auto; max-height:none; aspect-ratio:44 / 58; border-radius:50% 50% 18px 18px; border:1px solid #2F6B4566; padding:10px; }
@@ -401,20 +411,32 @@ body { font-family:'Source Sans 3',system-ui,sans-serif; background:#FAF7EF; col
 .home-video-pending > svg { color:#2F6B45; }
 .editorial .home-video-pending p { color:#536357; font-size:15px; margin:0; }
 @media(max-width:1199px) { .editorial #sobre-el-autor { grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr); gap:40px; } }
+@media(max-width:1099px) { .editorial > .home-content-hub { grid-template-columns:minmax(0,1fr); } }
+@media(max-width:1100px) {
+ .editorial > .he-ce8ebc61b { display:grid; grid-template-columns:minmax(0,2fr) minmax(0,3fr); }
+ .editorial .he-ce8ebc61b > .he-0c7cf2a59 { width:auto; }
+}
+@media(max-width:767px) {
+ .editorial > .he-ce8ebc61b { grid-template-columns:minmax(0,1fr); }
+ .editorial .he-62b4c79e2 { padding:0; }
+}
 @media(max-width:899px) {
  .editorial #sobre-el-autor { grid-template-columns:minmax(0,1fr); gap:32px; }
  .editorial #sobre-el-autor .home-author-portrait { width:min(100%,400px); margin-inline:auto; }
- .editorial .home-content-buttons { flex-basis:100%; }
 }
 @media(max-width:639px) {
  .editorial .home-content-buttons { grid-template-columns:minmax(0,1fr); padding:0; gap:12px; }
  .editorial .home-content-button { min-height:72px; }
+ .editorial #continua-titulo { font-size:clamp(24px,5.5vw,34px); letter-spacing:.1em; }
+ .editorial :is(.he-4ca8943b0,.he-508ea2853) { min-height:0; padding:22px; gap:14px; }
+ .editorial .he-15baa72ca { font-size:clamp(28px,6.5vw,38px); overflow-wrap:anywhere; }
+ .editorial .he-f0a821ce3 { width:44px; height:44px; }
  .editorial #s1 > .home-philosophers-video { flex-basis:auto; }
  .home-philosophers-video { min-height:220px; padding:24px; }
  .home-tutorial-button { padding-inline:20px; text-align:left; }
 }
 .questions-hero { background:#173F2C; color:#fff; padding:64px 0 80px; }
-.questions-hero h1 { font-family:'Cormorant Garamond',serif; font-size:clamp(44px,5.8vw,80px); font-weight:600; line-height:1.02; max-width:1000px; margin:20px 0 24px; }
+.questions-hero h1 { font-family:'Cormorant Garamond',serif; font-size:clamp(36px,5.8vw,80px); font-weight:600; line-height:1.02; max-width:1000px; margin:20px 0 24px; overflow-wrap:anywhere; }
 .questions-hero h1 em { color:#D4AF5A; font-weight:500; }
 .questions-hero p { max-width:760px; font-size:20px; line-height:1.65; color:#ffffffe0; }
 .questions-hero .questions-back { color:#ffffffbf; display:flex; align-items:center; gap:8px; margin-bottom:40px; font-size:15px; width:fit-content; min-height:24px; }
@@ -598,7 +620,6 @@ body { font-family:'Source Sans 3',system-ui,sans-serif; background:#FAF7EF; col
 @media (pointer: coarse), (max-width: 639px) {
   .site-footer nav a{min-height:44px;}
 }
-.home-content-number{font-size:30px;width:46px;height:46px;}
 .portal-app{font-size:18px;}
 .portal-app p,.portal-app td,.portal-app input,.portal-app select{font-size:18px;}
 .portal-app .design-eyebrow,.portal-app .design-text-link{color:#2f6b45;}
@@ -784,6 +805,8 @@ body { font-family:'Source Sans 3',system-ui,sans-serif; background:#FAF7EF; col
 .site-mobile-nav .site-resources-nav summary { justify-content:space-between; min-height:44px; padding:10px 14px; border-radius:12px; font-size:18px; }
 .site-mobile-nav .site-resources-nav summary:hover { background:#173f2c09; }
 .site-mobile-nav .site-resources-nav ul { padding-inline-start:14px; }
+.site-mobile-nav .site-mobile-search { display:none; }
+@media(max-width:639px) { .site-mobile-nav .site-mobile-search { display:flex; } }
 
 .editorial #s1 > .home-philosophers-action { flex:0 0 auto; max-width:100%; }
 
