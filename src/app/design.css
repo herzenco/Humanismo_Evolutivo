@@ -392,6 +392,10 @@ body { font-family:'Source Sans 3',system-ui,sans-serif; background:#FAF7EF; col
 .home-content-number { inline-size:clamp(36px,4.5vw,46px); aspect-ratio:1; border-radius:50%; display:grid; place-items:center; background:#173F2C; color:#fff; font-family:'Cormorant Garamond',serif; font-size:clamp(23px,3vw,30px); font-weight:700; }
 .home-content-label { overflow-wrap:anywhere; }
 .home-content-arrow { color:#2F6B45; font-size:22px; line-height:1; }
+@media (orientation:landscape) and (max-height:480px) {
+ .site-video-dialog { max-width:min(56rem,max(20rem,calc(177.78dvh - 12rem))); }
+ .site-video-dialog [role="heading"],.site-video-dialog h2 { font-size:22px; line-height:1.2; }
+}
 .editorial #sobre-el-autor { display:grid; grid-template-columns:minmax(0,440px) minmax(0,1fr); gap:72px; align-items:center; }
 .editorial #sobre-el-autor .home-author-portrait { margin:0; width:100%; min-width:0; }
 .editorial #sobre-el-autor .home-author-portrait-frame { width:100%; height:auto; max-height:none; aspect-ratio:44 / 58; border-radius:50% 50% 18px 18px; border:1px solid #2F6B4566; padding:10px; }

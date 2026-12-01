@@ -252,6 +252,27 @@ test('public page templates fit narrow phones and tablets, including the open mo
   await expect(page.getByRole('button', { name: 'Abrir menú' })).toBeFocused();
 });
 
+test('video and download dialogs stay inside a short landscape viewport', async ({ page }) => {
+  await page.setViewportSize({ width: 568, height: 320 });
+  await page.addInitScript(() => localStorage.setItem(`welcomeVideoSeen:${homeVideos.introduction.id}`, 'true'));
+  for (const [route, trigger] of [
+    ['/', 'Ver el video de los tres filósofos'],
+    ['/libros', 'Descargar libro (PDF)'],
+  ]) {
+    await page.goto(route);
+    await page.getByRole('button', { name: trigger, exact: true }).first().click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toBeVisible();
+    await expect.poll(() => dialog.evaluate(node => {
+      const { top, right, bottom, left } = node.getBoundingClientRect();
+      return top >= 0 && right <= innerWidth + 1 && bottom <= innerHeight + 1 && left >= 0;
+    })).toBe(true);
+    await expect(dialog.getByRole('button', { name: 'Cerrar' })).toBeInViewport();
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+  }
+});
+
 test('old language preferences do not break hydration and language navigation preserves the page', async ({ page }) => {
   const errors: string[] = []; page.on('pageerror', error => errors.push(error.message));
   await page.addInitScript(() => localStorage.setItem('language', 'en'));
