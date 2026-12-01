@@ -312,6 +312,22 @@
   margin-top: 8px;
 }
 
+.lessonCommunityLink {
+  margin-top: 24px;
+  text-align: center;
+}
+
+@media (min-width: 1024px) {
+  .courseObjectives .lessonCards {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .lessonCards li {
+    padding: clamp(14px, 1.6vw, 24px);
+    overflow-wrap: anywhere;
+  }
+}
+
 @media (max-width: 719px) {
   .courseReader {
     grid-template-columns: 1fr;

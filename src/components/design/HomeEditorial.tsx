@@ -4,6 +4,7 @@ import { EDUCATION_WAITLIST_URL } from '@/lib/site';
 
 import { useTx } from '@/components/design/useTx';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { useRef, type MouseEvent } from 'react';
 import { bookForLanguage } from '@/lib/book-english';
 import { books, bookCovers } from '@/data/books';
 import Image from 'next/image';
@@ -17,6 +18,16 @@ import { PhilosophersVideo, TutorialVideoButton } from "./HomepageVideos";
 export default function HomeEditorial() {
   const tx = useTx();
   const { language, t } = useLanguage();
+  const philosophersVideoTrigger = useRef<HTMLButtonElement>(null);
+  function openPhilosophersVideo(event: MouseEvent<HTMLAnchorElement>) {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const section = document.getElementById(event.currentTarget.hash.slice(1));
+    requestAnimationFrame(() => {
+      // Finish the anchor jump before the modal locks the page scroll.
+      section?.scrollIntoView({ behavior: 'instant' });
+      philosophersVideoTrigger.current?.click();
+    });
+  }
   const hub = [
     ['s1', tx('Conoce a los tres filósofos')],
     ['s2', tx('Las grandes preguntas')],
@@ -72,7 +83,7 @@ export default function HomeEditorial() {
 <ol id="contenidos" aria-label={tx("Los 8 contenidos")} className="home-content-buttons">
 {hub.map(([id, label], index) => {
   const content = <><span className="home-content-number">{index + 1}</span><span>{label}</span><span className="home-content-arrow" aria-hidden="true">↗</span></>;
-  return <li key={id}><a href={`#${id}`} className="home-content-button">{content}</a></li>;
+  return <li key={id}><a href={`#${id}`} className="home-content-button" onClick={id === 's1' ? openPhilosophersVideo : undefined}>{content}</a></li>;
 })}
 </ol>
 </section>
@@ -191,7 +202,7 @@ export default function HomeEditorial() {
 </div>
 </div>
 </div>
-<PhilosophersVideo />
+<PhilosophersVideo triggerRef={philosophersVideoTrigger} />
 </section>
 <section id="s2" className="he-1da7f6aa5">
 <div className="he-3619f855d he-row">

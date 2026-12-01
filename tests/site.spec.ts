@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { books } from '../src/data/books';
 import { schoolCourses, schoolYearSessions } from '../src/data/school-calendar-2027';
 import { schoolCoursePreviews } from '../src/data/school-course-previews';
-import { publishedQuestions } from '../src/data/questions';
+import { publishedQuestions, questionPath } from '../src/data/questions';
 import { videoLibrary } from '../src/data/video-library';
 import { homeVideos } from '../src/config/home-videos';
 import { getBookDownload } from '../src/lib/book-downloads';
@@ -178,6 +178,14 @@ test('home controls retain names from their visible content', async ({ page }) =
   await expect(philosophersLink).toHaveAttribute('href', '#s1');
   await philosophersLink.click();
   await expect(page).toHaveURL(/#s1$/);
+  const player = page.getByRole('dialog', { name: 'Introducción al Humanismo Evolutivo' });
+  await expect(player).toBeVisible();
+  await expect.poll(() => page.locator('#s1 h2').evaluate(heading => {
+    const { top, bottom } = heading.getBoundingClientRect();
+    const headerBottom = document.querySelector('.site-header')?.getBoundingClientRect().bottom ?? 0;
+    return top >= headerBottom && bottom <= window.innerHeight;
+  })).toBe(true);
+  await page.keyboard.press('Escape');
   await expect(page.getByRole('button', { name: 'Ver el video de los tres filósofos' })).toBeVisible();
   await expect(page.locator('button.he-abf7b48b8')).toHaveAccessibleName(/documental.*Parque Cancún/i);
   await expect(page.locator('img.he-documentary-poster')).toHaveAccessibleName('Parque Cancún');
@@ -297,6 +305,9 @@ test('2027 clases pages show sheet descriptions, teachers, plans and the Saturda
     } else {
       const lessonPlan = page.getByRole('region', { name: 'Plan de clases', exact: true });
       await expect(lessonPlan.getByRole('listitem')).toHaveCount(5);
+      const cardTops = await lessonPlan.getByRole('listitem').evaluateAll(items => items.map(item => item.getBoundingClientRect().top));
+      expect(new Set(cardTops).size).toBe(1);
+      await expect(lessonPlan.getByRole('link', { name: 'Únete a Amigos que evolucionan para aprender más' })).toHaveAttribute('href', '/#s8');
     }
     const html = await page.content();
     expect(html).not.toMatch(/drive\.google|docs\.google/i);
@@ -322,6 +333,8 @@ test('Vision tabs switch between the essay and the personal creed', async ({ pag
   await page.goto('/vision');
   await expect(page.getByRole('tab', { name: 'Visión' })).toHaveAttribute('aria-selected', 'true');
   await page.getByRole('tab', { name: 'Credo personal' }).click();
+  await expect(page.getByRole('tab', { name: 'Visión' })).toHaveAttribute('aria-selected', 'false');
+  await expect(page.getByRole('tab', { name: 'Credo personal' })).toHaveCSS('background-color', 'rgb(250, 247, 239)');
   await expect(page.getByRole('heading', { name: 'Credo personal' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'La fuente de la que bebí:' })).toBeHidden();
   const index = page.getByRole('navigation', { name: 'En este ensayo' });
@@ -339,28 +352,23 @@ test('November newsletter opens a dedicated edition and confirmation routes stil
   expect((await request.get('/boletin/abril-1999')).status()).toBe(404);
 });
 
-test('published question videos are preserved and upcoming questions submit their source', async ({ page }) => {
-  await page.goto('/51preguntas/pregunta_34');
-  await expect(page.locator('video').first()).toBeVisible();
-  await page.goto('/51preguntas/pregunta_35');
-  const upcoming = page.getByRole('region', { name: 'Próximamente' });
-  await expect(upcoming).toBeVisible();
-  await page.route('**/api/boletin', route => {
-    expect(route.request().postDataJSON()).toMatchObject({ question: 35, consent: true });
-    return route.fulfill({ status: 503, json: { ok: false } });
-  });
-  await upcoming.getByLabel('Nombre').fill('Test Reader');
-  await upcoming.getByLabel('Correo electrónico').fill('reader@example.test');
-  await upcoming.getByRole('checkbox').check();
-  await upcoming.getByRole('button', { name: 'Avísenme cuando esté disponible' }).click();
-  await expect(upcoming.getByRole('alert')).toHaveText('No pudimos registrar su correo. Inténtelo de nuevo.');
-  await page.goto('/51preguntas/pregunta_51');
-  await expect(page.getByRole('region', { name: 'Próximamente' })).toBeVisible();
+test('all question pages render their answer and show a video only when one is published', async ({ request }) => {
+  for (const question of publishedQuestions()) {
+    const response = await request.get(questionPath(question));
+    expect(response.ok(), `Question ${question.number}`).toBe(true);
+    const html = await response.text();
+    expect(html).toContain('id="question-narration"');
+    expect(html.includes('<video'), `Video on question ${question.number}`).toBe(Boolean(question.videos?.length));
+    expect(html).not.toMatch(/question-video-notify|question-video-coming-soon|Avísenme cuando esté disponible/);
+  }
 });
 
 test('Videos shows the complete library and can play a published question', async ({ page }) => {
   const questionCount = publishedQuestions().reduce((count, question) => count + (question.videos?.length ?? 0), 0);
   await page.goto('/videos');
+  const hero = page.locator('.design-video-hero-photo img');
+  await expect(hero).toBeVisible();
+  await expect.poll(() => hero.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
   const cards = page.locator('.video-gallery-card');
   await expect(cards).toHaveCount(videoLibrary(key => key, 'es').length + questionCount);
   await page.getByRole('combobox', { name: 'Categoría de videos' }).selectOption('questions');
