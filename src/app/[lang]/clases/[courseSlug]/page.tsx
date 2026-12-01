@@ -111,6 +111,9 @@ export default async function CoursePage({ params }: Props) {
             {lesson.topics ? <p lang="es">{lesson.topics}</p> : null}
           </li>)}
         </ol>
+        <Link href="/#s8" className={`design-button ${styles.lessonCommunityLink}`}>
+          {en ? 'Join Friends Who Evolve to learn more' : 'Únete a Amigos que evolucionan para aprender más'}
+        </Link>
       </section> : null}
 
       {preview.objectives ? <section className={styles.courseObjectives} aria-labelledby="course-objectives">
