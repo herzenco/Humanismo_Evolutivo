@@ -784,13 +784,20 @@ body { font-family:'Source Sans 3',system-ui,sans-serif; background:#FAF7EF; col
 .site-mobile-nav .site-resources-nav summary:hover { background:#173f2c09; }
 .site-mobile-nav .site-resources-nav ul { padding-inline-start:14px; }
 
-.editorial button.home-content-button { width:100%; text-align:left; font:inherit; cursor:pointer; }
 .editorial #s1 > .home-philosophers-action { flex:0 0 auto; max-width:100%; }
 
-/* A continuous essay with one index that stays beside the text. */
-.editorial > .vision-reading-layout { display:grid; grid-template-columns:260px minmax(0,1fr); align-items:start; gap:56px; }
-.vision-reading-layout > aside { position:sticky; top:128px; width:auto; max-height:calc(100dvh - 152px); overflow-y:auto; overscroll-behavior:contain; }
-.vision-reading-layout > .vision-essay { width:auto; min-width:0; }
+/* Both essay tabs share a responsive reading column and an index. */
+.editorial .vision-reading-layout {
+  display:grid; grid-template-columns:minmax(220px,260px) minmax(0,1fr); align-items:start;
+  gap:clamp(24px,4vw,56px); padding:clamp(36px,7vw,112px) max(24px,calc((100% - 1200px)/2));
+  background:#FAF7EF;
+}
+.vision-reading-layout > aside { position:sticky; top:128px; max-height:calc(100dvh - 152px); overflow-y:auto; overscroll-behavior:contain; }
+.vision-reading-layout .he-56456cf8a { padding:0; }
+.vision-reading-layout .he-8fb6bd324 { padding-inline:17px 0; }
+.vision-reading-layout .vision-essay { min-width:0; overflow-wrap:anywhere; }
+.vision-reading-layout .vision-essay [id] { scroll-margin-top:1rem; }
+.vision-reading-layout #credo-title { margin-bottom:24px; }
 .vision-essay .vision-inline-quote { margin:36px 0; padding:28px 32px; background:#EAF0E1; border-left:3px solid #D4AF5A; border-radius:0 16px 16px 0; }
 .vision-inline-quote .he-b2cfcf5a6 { width:100%; gap:18px; }
 .vision-inline-quote .he-af487b7eb { font-size:36px; line-height:1.25; color:#173F2C; }
@@ -799,7 +806,10 @@ body { font-family:'Source Sans 3',system-ui,sans-serif; background:#FAF7EF; col
 .vision-essay .he-cd9ea00ff { display:inline-flex; flex:0 0 48px; width:48px; min-width:48px; height:48px; padding:0; border-radius:50%; }
 .vision-essay .he-388956531 { display:inline-flex; flex:0 0 34px; width:34px; min-width:34px; height:34px; padding:0; border-radius:50%; }
 .vision-essay .he-77a465934 > p,.vision-essay .he-a9aff73ed > p { flex:1; min-width:0; }
-@media(max-width:1023px) { .editorial > .vision-reading-layout { display:block; } .vision-reading-layout > aside { position:static; width:100%; max-height:none; margin-bottom:36px; } }
+@media(max-width:1023px) {
+  .editorial .vision-reading-layout { grid-template-columns:minmax(0,1fr); }
+  .vision-reading-layout > aside { position:static; max-height:none; }
+}
 @media(max-width:639px) { .vision-essay .he-8df864ca7 { margin-left:0; } .vision-essay .he-a9aff73ed { padding:20px; } .vision-inline-quote .he-af487b7eb { font-size:28px; } }
 
 .editorial .he-aeab756f8 { flex:0 0 64px; width:64px; height:64px; }
@@ -820,9 +830,7 @@ body { font-family:'Source Sans 3',system-ui,sans-serif; background:#FAF7EF; col
 .video-gallery-copy .video-library-play { justify-self:start; }
 @media(max-width:639px) { .video-gallery { grid-template-columns:1fr; } }
 .vision-tabs { margin-top:24px; }
-.vision-creed-panel { margin-bottom:48px; }
 .video-library-play { align-self:flex-start; }
-.video-library-more { margin:32px auto 0; display:flex; }
 @media(max-width:639px) { .video-library-tools { flex-direction:column; } }
 
 @media (max-width: 360px) {
