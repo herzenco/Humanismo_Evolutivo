@@ -421,6 +421,14 @@ export const translations = {
     'book.elarte.desc2': 'Con reflexiones personales y análisis sobre el contexto, la consciencia y valores, el autor comparte su manera de ser, de hacer y de generar empresas con sentido, coherencia y compromiso en un mundo que exige profundidad y visión integradora.',
     'book.elarte.desc3': 'Este libro desafía la visión convencional del empresario y propone un modelo de liderazgo basado en la ética, la sostenibilidad y el servicio a la comunidad.',
     'book.elarte.desc4': 'A través de ejemplos prácticos y reflexiones filosóficas, Constandse establece un puente entre el mundo de los negocios y la búsqueda de sentido humano.',
+
+    'book.humanismo.title': 'Humanismo Evolutivo Transpersonal',
+    'book.humanismo.subtitle': 'Sus fundamentos y 51 grandes preguntas',
+    'book.humanismo.excerpt': 'Esta obra integra los fundamentos del Humanismo Evolutivo Transpersonal y propone un recorrido que conecta la evolución del universo y de la vida con la conciencia, la ética, el trabajo y la responsabilidad hacia los demás, para culminar en 51 preguntas que invitan a pensar y dialogar.',
+    'book.humanismo.desc1': 'Humanismo Evolutivo Transpersonal: sus fundamentos y 51 grandes preguntas reúne las ideas centrales desarrolladas por Marcos Constandse Madrazo a lo largo de sus obras y las organiza como una visión integral del ser humano, su evolución y su responsabilidad.',
+    'book.humanismo.desc2': 'El recorrido parte del universo y de la evolución de la vida para llegar a la conciencia, la libertad, el trabajo, la ética y la relación con los demás. En su centro se encuentra el principio "Yo soy nosotros": reconocer que compartimos un origen y que el otro posee la misma dignidad.',
+    'book.humanismo.desc3': 'La obra integra ciencia, filosofía y espiritualidad sin presentarlas como ámbitos aislados. Su propósito no es imponer respuestas definitivas, sino ofrecer conceptos y herramientas para observar la realidad, cuestionar las propias certezas y actuar con mayor conciencia.',
+    'book.humanismo.desc4': 'El libro culmina con 51 grandes preguntas que recorren el universo, la materia, la vida, el conocimiento, la economía, la antropología, los valores y la autorrealización como una invitación abierta a continuar pensando y dialogando.',
     
     // Book keywords
     'keyword.transpersonal': 'Transpersonal',
@@ -921,6 +929,14 @@ export const translations = {
     'book.elarte.desc2': 'With personal reflections and analysis on context, consciousness and values, the author shares his way of being, doing and generating businesses with meaning, coherence and commitment in a world that demands depth and integrative vision.',
     'book.elarte.desc3': 'This book challenges the conventional view of the entrepreneur and proposes a leadership model based on ethics, sustainability and service to the community.',
     'book.elarte.desc4': 'Through practical examples and philosophical reflections, Constandse establishes a bridge between the business world and the search for human meaning.',
+
+    'book.humanismo.title': 'Transpersonal Evolutionary Humanism',
+    'book.humanismo.subtitle': 'Its foundations and 51 great questions',
+    'book.humanismo.excerpt': 'This work brings together the foundations of Transpersonal Evolutionary Humanism and traces a path connecting the evolution of the universe and life with consciousness, ethics, work, and responsibility toward others, culminating in 51 questions that invite thought and dialogue.',
+    'book.humanismo.desc1': 'Humanismo Evolutivo Transpersonal: sus fundamentos y 51 grandes preguntas brings together the central ideas developed by Marcos Constandse Madrazo across his books and organizes them as an integrated vision of the human being, evolution, and responsibility.',
+    'book.humanismo.desc2': 'The journey begins with the universe and the evolution of life before moving toward consciousness, freedom, work, ethics, and our relationship with others. At its center is the principle "Yo soy nosotros": recognizing our shared origin and the equal dignity of every other person.',
+    'book.humanismo.desc3': 'The book brings science, philosophy, and spirituality into conversation without treating them as isolated domains. Rather than imposing final answers, it offers concepts and tools for observing reality, questioning our certainties, and acting with greater awareness.',
+    'book.humanismo.desc4': 'The book culminates in 51 great questions spanning the universe, matter, life, knowledge, economics, anthropology, values, and self-realization as an open invitation to keep thinking and engaging in dialogue.',
     
     // Book keywords
     'keyword.transpersonal': 'Transpersonal',

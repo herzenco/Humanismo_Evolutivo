@@ -356,7 +356,7 @@ export default function HomeEditorial() {
 </h2>
 </div>
 <p className="he-42c9249ac">
-{tx("Explora el pensamiento del Ing. Marcos Constandse Madrazo a través de sus cinco libros disponibles.")}
+{tx("Explora el pensamiento del Ing. Marcos Constandse Madrazo a través de sus seis libros disponibles.")}
 </p>
 </div>
 <div className="he-a9bef34c5 he-grid">
