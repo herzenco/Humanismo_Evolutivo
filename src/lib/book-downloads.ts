@@ -21,6 +21,10 @@ const catalog: Record<string, Record<Language, Download>> = {
     es: { file: 'Lo_mejor_esta_por_venir.pdf', title: 'Y lo mejor aún está por venir', language: 'es' },
     en: { file: 'Lo_mejor_esta_por_venir.pdf', title: 'The Best Is Yet to Come (Spanish edition)', language: 'es' },
   },
+  'humanismo-evolutivo-transpersonal': {
+    es: { file: 'humanismo-evolutivo-transpersonal.pdf', title: 'Humanismo Evolutivo Transpersonal', language: 'es' },
+    en: { file: 'humanismo-evolutivo-transpersonal.pdf', title: 'Transpersonal Evolutionary Humanism (Spanish edition)', language: 'es' },
+  },
 };
 export function getBookDownload(bookId: string, language: Language) {
   const download = catalog[bookId]?.[language];

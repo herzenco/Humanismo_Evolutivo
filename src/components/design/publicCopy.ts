@@ -112,8 +112,10 @@ export const publicCopy: Record<string, string> = {
   'PREGUNTAS': 'QUESTIONS',
   'Y DIÁLOGO': 'AND DIALOGUE',
   'Preguntar también es evolucionar.': 'To ask is also to evolve.',
-  '10 títulos · 5 obras disponibles y 5 próximamente. Explora el pensamiento del Ing. Marcos Constandse Madrazo a través de sus libros.':
-    '10 titles · 5 books available and 5 coming soon. Explore the thought of Engineer Marcos Constandse Madrazo through his books.',
+  '10 títulos · 6 obras disponibles y 4 próximamente. Explora el pensamiento del Ing. Marcos Constandse Madrazo a través de sus libros.':
+    '10 titles · 6 books available and 4 coming soon. Explore the thought of Engineer Marcos Constandse Madrazo through his books.',
+  'Explora el pensamiento del Ing. Marcos Constandse Madrazo a través de sus seis libros disponibles.':
+    'Explore the thought of Engineer Marcos Constandse Madrazo through his six available books.',
   'Explorar el libro': 'Explore the book',
   'Consulta los resúmenes y elige por dónde comenzar.': 'Read the summaries and choose where to begin.',
   'Ver los resúmenes\n': 'View the summaries\n',
@@ -311,7 +313,7 @@ export const publicCopy: Record<string, string> = {
   'Video de presentación de Humanismo Evolutivo.': 'Introductory video for Evolutionary Humanism.',
 
   'Próximamente': 'Coming soon',
-  '5 obras · Próximamente': '5 works · Coming soon',
+  '4 obras · Próximamente': '4 works · Coming soon',
   'En preparación editorial': 'In editorial preparation',
   'Integra ': 'It includes ',
   'Las 51 preguntas de Introducción al Humanismo Evolutivo Transpersonal': 'The 51 questions of Introducción al Humanismo Evolutivo Transpersonal',

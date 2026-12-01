@@ -33,7 +33,6 @@ export function bookForLanguage(book: Book, language: Language, t: (key: string)
 export const upcomingEnglishSubtitles: Record<string, string> = {
   'biografia-mcm': 'Biography of Marcos Constandse Madrazo',
   'los-jardines': 'The gardens of Transpersonal Evolutionary Humanism',
-  'introduccion-al-pensamiento-filosofico': 'Introduction to the philosophical thought of Transpersonal Evolutionary Humanism',
   'introduccion-a-la-filosofia-de-occidente': 'Introduction to Western philosophy',
   'iniciacion-a-la-antropologia': 'Introduction to anthropology',
 };
