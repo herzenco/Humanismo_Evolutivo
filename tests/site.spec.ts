@@ -193,6 +193,10 @@ test('home controls retain names from their visible content', async ({ page }) =
   await page.goto('/libros');
   await expect(page.getByText('Biografía MCM', { exact: true })).toHaveCount(0);
   await expect(page.locator('a[href*="biografia-mcm"]')).toHaveCount(0);
+  await expect(page.locator('.design-book-row')).toHaveCount(9);
+  await expect(page.locator('.design-book-row .design-eyebrow')).toHaveText(
+    ['01', '02', '03', '04', '05', '07', '08', '09', '10'].map(number => new RegExp(`^${number} ·`)),
+  );
 });
 
 test('homepage cards fit phone and tablet widths without colliding with their arrows', async ({ page }) => {
@@ -295,9 +299,9 @@ test('old language preferences do not break hydration and language navigation pr
 for (const [path, bookId, filenamePart] of [
   ['/libros', 'lo-mejor-esta-por-venir', 'venir'],
   ['/libros/lo-mejor-esta-por-venir', 'lo-mejor-esta-por-venir', 'venir'],
-  ['/libros/introduccion-al-humanismo-evolutivo-transpersonal', 'introduccion-al-humanismo-evolutivo-transpersonal', 'introduccion-al-humanismo-evolutivo-transpersonal.pdf'],
-  ['/libros/introduccion-a-la-filosofia-de-occidente', 'introduccion-a-la-filosofia-de-occidente', 'introduccion-a-la-filosofia-de-occidente.pdf'],
-  ['/libros/introduccion-a-la-antropologia', 'introduccion-a-la-antropologia', 'introduccion-a-la-antropologia.pdf'],
+  ['/libros/introduccion-al-humanismo-evolutivo-transpersonal', 'introduccion-al-humanismo-evolutivo-transpersonal', 'Introducción al Humanismo Evolutivo Transpersonal.pdf'],
+  ['/libros/introduccion-a-la-filosofia-de-occidente', 'introduccion-a-la-filosofia-de-occidente', 'Introducción a la Filosofía de Occidente.pdf'],
+  ['/libros/introduccion-a-la-antropologia', 'introduccion-a-la-antropologia', 'Introducción a la Antropología.pdf'],
 ]) {
   test(`${path} downloads the book and omits personal data from analytics`, async ({ page }) => {
     const leads: unknown[] = [];
