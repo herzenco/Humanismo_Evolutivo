@@ -1,3 +1,9 @@
+.title {
+  font-size: clamp(2.75rem, 8vw, 6rem);
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
 .preview {
   display: grid;
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);

@@ -13,10 +13,10 @@ export default function VideoDialog({ videoId, videoSrc, poster, title, classNam
   const [open, setOpen] = useState(false);
   return <Dialog open={open} onOpenChange={setOpen}>
     <DialogTrigger asChild><button type="button" ref={triggerRef} className={className} {...props}>{children}</button></DialogTrigger>
-    <DialogContent className="w-[calc(100%-2rem)] max-w-4xl border-gold/40 bg-[#173F2C] p-6 text-white">
+    <DialogContent className="site-video-dialog w-[calc(100%-2rem)] max-w-4xl border-gold/40 bg-[#173F2C] p-6 text-white">
       <DialogTitle className="pr-8 font-heading text-3xl">{title}</DialogTitle>
       <DialogDescription className="sr-only">{tx("Video de presentación de Humanismo Evolutivo.")}</DialogDescription>
-      {open && videoSrc ? <video className="aspect-video w-full rounded-xl" src={videoSrc} poster={poster} controls playsInline preload="metadata" aria-label={title} /> : open && videoId ? <ExternalPlayer src={youtubeEmbedUrl(videoId)} title={title} provider="YouTube" /> : null}
+      {open && videoSrc ? <video className="aspect-video max-h-[calc(100dvh-8rem)] w-full rounded-xl object-contain" src={videoSrc} poster={poster} controls playsInline preload="metadata" aria-label={title} /> : open && videoId ? <ExternalPlayer src={youtubeEmbedUrl(videoId)} title={title} provider="YouTube" /> : null}
     </DialogContent>
   </Dialog>;
 }
