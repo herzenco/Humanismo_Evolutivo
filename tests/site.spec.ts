@@ -3,6 +3,8 @@ import { readFileSync } from 'node:fs';
 import { books } from '../src/data/books';
 import { schoolCourses, schoolYearSessions } from '../src/data/school-calendar-2027';
 import { schoolCoursePreviews } from '../src/data/school-course-previews';
+import { publishedQuestions } from '../src/data/questions';
+import { videoLibrary } from '../src/data/video-library';
 import { homeVideos } from '../src/config/home-videos';
 import { getBookDownload } from '../src/lib/book-downloads';
 import { indexablePaths } from '../src/lib/indexable-paths';
@@ -172,7 +174,10 @@ test('home controls retain names from their visible content', async ({ page }) =
   await page.goto('/');
   await expect(page.locator('header .site-brand')).toHaveAccessibleName('Humanismo Evolutivo Transpersonal');
   await expect(page.locator('header .site-brand-logo')).toHaveAccessibleName('Humanismo Evolutivo Transpersonal');
-  await expect(page.getByRole('button', { name: /Conoce a los tres filósofos/i })).toBeVisible();
+  const philosophersLink = page.getByRole('link', { name: /Conoce a los tres filósofos/i });
+  await expect(philosophersLink).toHaveAttribute('href', '#s1');
+  await philosophersLink.click();
+  await expect(page).toHaveURL(/#s1$/);
   await expect(page.getByRole('button', { name: 'Ver el video de los tres filósofos' })).toBeVisible();
   await expect(page.locator('button.he-abf7b48b8')).toHaveAccessibleName(/documental.*Parque Cancún/i);
   await expect(page.locator('img.he-documentary-poster')).toHaveAccessibleName('Parque Cancún');
@@ -290,7 +295,8 @@ test('2027 clases pages show sheet descriptions, teachers, plans and the Saturda
     if (course.classPlanPending) {
       await expect(page.getByRole('heading', { name: 'Plan de clases', exact: true })).toHaveCount(0);
     } else {
-      await expect(page.getByRole('heading', { name: 'Plan de clases', exact: true })).toBeVisible();
+      const lessonPlan = page.getByRole('region', { name: 'Plan de clases', exact: true });
+      await expect(lessonPlan.getByRole('listitem')).toHaveCount(5);
     }
     const html = await page.content();
     expect(html).not.toMatch(/drive\.google|docs\.google/i);
@@ -318,6 +324,10 @@ test('Vision tabs switch between the essay and the personal creed', async ({ pag
   await page.getByRole('tab', { name: 'Credo personal' }).click();
   await expect(page.getByRole('heading', { name: 'Credo personal' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'La fuente de la que bebí:' })).toBeHidden();
+  const index = page.getByRole('navigation', { name: 'En este ensayo' });
+  await expect(index.getByRole('link')).toHaveCount(4);
+  await index.getByRole('link').last().click();
+  await expect(page).toHaveURL(/#credo-realizacion$/);
 });
 
 test('November newsletter opens a dedicated edition and confirmation routes still resolve', async ({ page, request }) => {
@@ -346,4 +356,17 @@ test('published question videos are preserved and upcoming questions submit thei
   await expect(upcoming.getByRole('alert')).toHaveText('No pudimos registrar su correo. Inténtelo de nuevo.');
   await page.goto('/51preguntas/pregunta_51');
   await expect(page.getByRole('region', { name: 'Próximamente' })).toBeVisible();
+});
+
+test('Videos shows the complete library and can play a published question', async ({ page }) => {
+  const questionCount = publishedQuestions().reduce((count, question) => count + (question.videos?.length ?? 0), 0);
+  await page.goto('/videos');
+  const cards = page.locator('.video-gallery-card');
+  await expect(cards).toHaveCount(videoLibrary(key => key, 'es').length + questionCount);
+  await page.getByRole('combobox', { name: 'Categoría de videos' }).selectOption('questions');
+  await expect(cards).toHaveCount(questionCount);
+  await page.getByRole('searchbox', { name: 'Buscar videos' }).fill('como se inicio el universo actual');
+  await expect(cards).toHaveCount(1);
+  await cards.first().getByRole('button', { name: /^Ver video/ }).click();
+  await expect(page.getByRole('dialog').locator('video')).toHaveAttribute('src', /pregunta_1\/horizontal\.mp4$/);
 });
