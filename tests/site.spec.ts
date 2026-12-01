@@ -292,7 +292,13 @@ test('old language preferences do not break hydration and language navigation pr
   expect(errors).toEqual([]);
 });
 
-for (const path of ['/libros', '/libros/lo-mejor-esta-por-venir']) {
+for (const [path, bookId, filenamePart] of [
+  ['/libros', 'lo-mejor-esta-por-venir', 'venir'],
+  ['/libros/lo-mejor-esta-por-venir', 'lo-mejor-esta-por-venir', 'venir'],
+  ['/libros/introduccion-al-humanismo-evolutivo-transpersonal', 'introduccion-al-humanismo-evolutivo-transpersonal', 'introduccion-al-humanismo-evolutivo-transpersonal.pdf'],
+  ['/libros/introduccion-a-la-filosofia-de-occidente', 'introduccion-a-la-filosofia-de-occidente', 'introduccion-a-la-filosofia-de-occidente.pdf'],
+  ['/libros/introduccion-a-la-antropologia', 'introduccion-a-la-antropologia', 'introduccion-a-la-antropologia.pdf'],
+]) {
   test(`${path} downloads the book and omits personal data from analytics`, async ({ page }) => {
     const leads: unknown[] = [];
     await page.route('**/api/book-downloads', route => {
@@ -301,7 +307,7 @@ for (const path of ['/libros', '/libros/lo-mejor-esta-por-venir']) {
     });
     await page.goto(path);
     if (path === '/libros') {
-      const bookLink = page.locator('a[href="/libros/lo-mejor-esta-por-venir"]').filter({ hasText: /Explor/ }).first();
+      const bookLink = page.locator(`a[href="/libros/${bookId}"]`).filter({ hasText: /Explor/ }).first();
       await bookLink.locator('..').getByRole('button').click();
     } else {
       await page.getByRole('button', { name: 'Descargar Libro', exact: true }).click();
@@ -313,9 +319,9 @@ for (const path of ['/libros', '/libros/lo-mejor-esta-por-venir']) {
     const downloadPromise = page.waitForEvent('download');
     await dialog.locator('button[type="submit"]').click();
     const download = await downloadPromise;
-    expect(download.suggestedFilename()).toContain('venir');
+    expect(download.suggestedFilename()).toContain(filenamePart);
     expect(leads).toEqual([{
-      name: 'Test Reader', email: 'reader@example.test', bookId: 'lo-mejor-esta-por-venir', website: '',
+      name: 'Test Reader', email: 'reader@example.test', bookId, website: '',
     }]);
     const analytics = await page.evaluate(() => JSON.stringify(window.dataLayer ?? []));
     if (path !== '/libros') expect(analytics).toContain('book_download_form_submit');

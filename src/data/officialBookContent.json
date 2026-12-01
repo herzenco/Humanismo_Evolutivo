@@ -143,6 +143,23 @@
     "image": "/design/books/el-arte-de-ser-empresario.webp",
     "coverImage": "/design/books/el-arte-de-ser-empresario.webp"
   },
+  "introduccion-al-humanismo-evolutivo-transpersonal": {
+    "subtitle": "El ser humano saliendo del sufrimiento y la ignorancia a través del desarrollo de la conciencia",
+    "excerpt": "Marcos Constandse Madrazo presenta una introducción a su pensamiento filosófico, con el desarrollo de la conciencia como punto de partida para comprender el sufrimiento y orientar nuestras decisiones.",
+    "description": [
+      "El libro sitúa al ser humano en un universo en evolución y pregunta cómo podemos participar conscientemente en ese proceso. Relaciona el conocimiento, la experiencia y el trabajo sobre uno mismo con la posibilidad de vivir de manera más responsable.",
+      "El recorrido enlaza ideas de obras anteriores con los jardines de Parque Cancún, donde los mosaicos ayudan a explorar el origen de la vida, la evolución y nuestro lugar en el mundo."
+    ],
+    "prologue": [
+      "Constandse plantea que la evolución humana continúa en nuestra capacidad de aprender y desarrollar la conciencia. Invita a contrastar sus ideas con la ciencia, la filosofía y la experiencia antes de sacar conclusiones propias."
+    ],
+    "summary": [
+      "La obra conecta la historia del universo y de la vida con preguntas sobre la conciencia, el conocimiento y la ética. Cierra recuperando ideas de cinco libros anteriores para mostrar cómo contribuyen al Humanismo Evolutivo Transpersonal."
+    ],
+    "pdfUrl": "/books/introduccion-al-humanismo-evolutivo-transpersonal.pdf",
+    "image": "/design/books/introduccion-al-humanismo-evolutivo-transpersonal.png",
+    "coverImage": "/design/books/introduccion-al-humanismo-evolutivo-transpersonal.png"
+  },
   "humanismo-evolutivo-transpersonal": {
     "subtitle": "Sus fundamentos y 51 grandes preguntas",
     "excerpt": "Esta obra integra los fundamentos del Humanismo Evolutivo Transpersonal y propone un recorrido que conecta la evolución del universo y de la vida con la conciencia, la ética, el trabajo y la responsabilidad hacia los demás, para culminar en 51 preguntas que invitan a pensar y dialogar.",
@@ -170,5 +187,39 @@
     "pdfUrl": "/books/humanismo-evolutivo-transpersonal.pdf",
     "image": "/design/books/humanismo-evolutivo-transpersonal.png",
     "coverImage": "/design/books/humanismo-evolutivo-transpersonal.png"
+  },
+  "introduccion-a-la-filosofia-de-occidente": {
+    "subtitle": "Una historia de las ideas que transformaron la civilización occidental",
+    "excerpt": "Un recorrido por las grandes corrientes de la filosofía occidental y las preguntas sobre la realidad, el conocimiento y la vida que las mantienen vigentes.",
+    "description": [
+      "La obra sitúa a pensadores y corrientes en su contexto, desde las primeras preguntas de la filosofía griega hasta debates modernos y contemporáneos. A lo largo del recorrido reaparecen preguntas sobre cómo conocemos, qué entendemos por verdad y cómo queremos vivir.",
+      "La edición parte de Corrientes del Pensamiento de Occidente, de Luis B. Gómez. La selección es de Marcos Constandse Madrazo y la recopilación, de Angélica Beatriz Ysasi Gonzalvez."
+    ],
+    "prologue": [
+      "Constandse recuerda a los maestros que alentaron su interés por la filosofía y presenta estas páginas como una invitación a cuestionar las ideas heredadas y a pensar con mayor libertad y responsabilidad."
+    ],
+    "summary": [
+      "Los capítulos relacionan la búsqueda griega de explicaciones racionales, el diálogo medieval entre fe y razón, la renovación intelectual del Renacimiento y las corrientes modernas que replantearon el conocimiento y la libertad."
+    ],
+    "pdfUrl": "/books/introduccion-a-la-filosofia-de-occidente.pdf",
+    "image": "/design/books/introduccion-a-la-filosofia-de-occidente.png",
+    "coverImage": "/design/books/introduccion-a-la-filosofia-de-occidente.png"
+  },
+  "introduccion-a-la-antropologia": {
+    "subtitle": "El ser humano: origen, evolución y cultura",
+    "excerpt": "Una introducción a los orígenes humanos, la evolución biológica y la diversidad cultural, desde los primeros homininos hasta las lenguas y formas de vida de las sociedades humanas.",
+    "description": [
+      "El libro reúne aportes de la antropología, la arqueología y la lingüística para explicar cómo se reconstruye la historia humana. Examina el entorno físico, la evolución de nuestros antepasados y la relación entre lenguaje, cultura y vida social.",
+      "La edición parte de Iniciación a la Antropología, de Luis B. Gómez. La selección es de Marcos Constandse Madrazo y la recopilación, de Angélica Beatriz Ysasi Gonzalvez."
+    ],
+    "prologue": [
+      "El prólogo presenta la antropología como una forma de investigar de dónde venimos y de comprender mejor la diversidad humana. Cada disciplina aporta evidencias distintas para reconstruir una historia compartida."
+    ],
+    "summary": [
+      "El recorrido comienza con los fundamentos de la antropología y la influencia del medio físico. Examina después la evolución biológica y los testimonios arqueológicos, y muestra cómo la lingüística ayuda a entender la transmisión de conocimientos y formas de vida."
+    ],
+    "pdfUrl": "/books/introduccion-a-la-antropologia.pdf",
+    "image": "/design/books/introduccion-a-la-antropologia.png",
+    "coverImage": "/design/books/introduccion-a-la-antropologia.png"
   }
 }

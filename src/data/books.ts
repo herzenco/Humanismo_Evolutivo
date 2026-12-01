@@ -6,6 +6,7 @@ export interface Book {
   image: string;
   coverImage: string;
   author: string;
+  collectionNumber?: number;
   year: string;
   pages: string;
   excerpt: string;
@@ -66,12 +67,43 @@ const originalBooks = [
     downloadAvailable: true
   },
   {
+    id: 'introduccion-al-humanismo-evolutivo-transpersonal',
+    title: 'Introducción al Humanismo Evolutivo Transpersonal',
+    author: 'Marcos Constandse Madrazo',
+    collectionNumber: 7,
+    year: '2026',
+    pages: '132',
+    keywords: ['Conciencia', 'Evolución', 'Filosofía', 'Ética', 'Espiritualidad'],
+    downloadAvailable: true
+  },
+  {
     id: 'humanismo-evolutivo-transpersonal',
     title: 'Humanismo Evolutivo Transpersonal',
     author: 'Marcos Constandse Madrazo',
+    collectionNumber: 8,
     year: '2026',
     pages: '103',
     keywords: ['Transpersonal', 'Filosofía', 'Conciencia', 'Evolución', 'Ética', '51 preguntas'],
+    downloadAvailable: true
+  },
+  {
+    id: 'introduccion-a-la-filosofia-de-occidente',
+    title: 'Introducción a la Filosofía de Occidente',
+    author: 'Marcos Constandse Madrazo',
+    collectionNumber: 9,
+    year: '2026',
+    pages: '207',
+    keywords: ['Filosofía', 'Historia', 'Ética'],
+    downloadAvailable: true
+  },
+  {
+    id: 'introduccion-a-la-antropologia',
+    title: 'Introducción a la Antropología',
+    author: 'Marcos Constandse Madrazo',
+    collectionNumber: 10,
+    year: '2026',
+    pages: '174',
+    keywords: ['Antropología', 'Evolución', 'Cultura', 'Historia'],
     downloadAvailable: true
   }
 ];
@@ -83,8 +115,5 @@ export const bookCovers: Record<string, string> = Object.fromEntries(books.map(b
 
 // Pending manuscripts remain private until their editorial materials are approved.
 export const upcomingBooks = [
-  { id: 'biografia-mcm', title: 'Biografía MCM' },
   { id: 'los-jardines', title: 'Los jardines de Humanismo Evolutivo Transpersonal' },
-  { id: 'introduccion-a-la-filosofia-de-occidente', title: 'Introducción a la Filosofía de Occidente' },
-  { id: 'iniciacion-a-la-antropologia', title: 'Iniciación a la Antropología' },
 ];
