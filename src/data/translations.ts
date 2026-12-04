@@ -379,6 +379,7 @@ export const translations = {
     'download.form.cancel': 'Cancelar',
     'download.form.downloading': 'Descargando...',
     'download.form.downloadBook': 'Descargar Libro',
+    'download.error': 'No se pudo descargar el libro. Inténtalo de nuevo.',
     
     // Book details
     'book.yosoynosotros.title': 'Yo Soy Nosotros',
@@ -890,6 +891,7 @@ export const translations = {
     'download.form.cancel': 'Cancel',
     'download.form.downloading': 'Downloading...',
     'download.form.downloadBook': 'Download Book',
+    'download.error': 'The book could not be downloaded. Please try again.',
     
     // Book details
     'book.yosoynosotros.title': 'Yo Soy Nosotros',
