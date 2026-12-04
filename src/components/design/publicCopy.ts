@@ -38,8 +38,10 @@ export const publicCopy: Record<string, string> = {
     'Plato, Socrates, and Aristotle are teaching figures. They do not literally reproduce their words or their original philosophical doctrines.',
   'Sócrates': 'Socrates',
   'PREGUNTA': 'ASKS',
+  'PREGUNTAR': 'ASK',
   'Platón': 'Plato',
   'REFLEXIONA': 'REFLECTS',
+  'REFLEXIONAR': 'REFLECT',
   'Aristóteles': 'Aristotle',
   'COMPRENDE': 'UNDERSTANDS',
   '¿De dónde venimos?': 'Where do we come from?',
@@ -110,8 +112,8 @@ export const publicCopy: Record<string, string> = {
   'PREGUNTAS': 'QUESTIONS',
   'Y DIÁLOGO': 'AND DIALOGUE',
   'Preguntar también es evolucionar.': 'To ask is also to evolve.',
-  '10 títulos · 5 obras disponibles y 5 próximamente. Explora el pensamiento del Ing. Marcos Constandse Madrazo a través de sus libros.':
-    '10 titles · 5 books available and 5 coming soon. Explore the thought of Engineer Marcos Constandse Madrazo through his books.',
+  'Explora el pensamiento del Ing. Marcos Constandse Madrazo a través de sus libros.':
+    'Explore Marcos Constandse Madrazo’s ideas through his books.',
   'Explorar el libro': 'Explore the book',
   'Consulta los resúmenes y elige por dónde comenzar.': 'Read the summaries and choose where to begin.',
   'Ver los resúmenes\n': 'View the summaries\n',
@@ -179,7 +181,6 @@ export const publicCopy: Record<string, string> = {
   'Cursos organizados por partes y clases.': 'Courses organized by parts and classes.',
   'Acceso personal': 'Personal access',
   'Tu avance guardado en una cuenta segura.': 'Your progress saved in a secure account.',
-  'Ver de nuevo la introducción': 'Watch the introduction again',
   'Portada de': 'Cover of',
   'Los 8 contenidos': 'The 8 pieces',
   'Los 7 contenidos': 'The 7 pieces',
@@ -310,7 +311,7 @@ export const publicCopy: Record<string, string> = {
   'Video de presentación de Humanismo Evolutivo.': 'Introductory video for Evolutionary Humanism.',
 
   'Próximamente': 'Coming soon',
-  '5 obras · Próximamente': '5 works · Coming soon',
+  '4 obras · Próximamente': '4 works · Coming soon',
   'En preparación editorial': 'In editorial preparation',
   'Integra ': 'It includes ',
   'Las 51 preguntas de Introducción al Humanismo Evolutivo Transpersonal': 'The 51 questions of Introducción al Humanismo Evolutivo Transpersonal',

@@ -421,6 +421,14 @@ export const translations = {
     'book.elarte.desc2': 'Con reflexiones personales y análisis sobre el contexto, la consciencia y valores, el autor comparte su manera de ser, de hacer y de generar empresas con sentido, coherencia y compromiso en un mundo que exige profundidad y visión integradora.',
     'book.elarte.desc3': 'Este libro desafía la visión convencional del empresario y propone un modelo de liderazgo basado en la ética, la sostenibilidad y el servicio a la comunidad.',
     'book.elarte.desc4': 'A través de ejemplos prácticos y reflexiones filosóficas, Constandse establece un puente entre el mundo de los negocios y la búsqueda de sentido humano.',
+
+    'book.humanismo.title': 'Humanismo Evolutivo Transpersonal',
+    'book.humanismo.subtitle': 'Sus fundamentos y 51 grandes preguntas',
+    'book.humanismo.excerpt': 'Esta obra integra los fundamentos del Humanismo Evolutivo Transpersonal y propone un recorrido que conecta la evolución del universo y de la vida con la conciencia, la ética, el trabajo y la responsabilidad hacia los demás, para culminar en 51 preguntas que invitan a pensar y dialogar.',
+    'book.humanismo.desc1': 'Humanismo Evolutivo Transpersonal: sus fundamentos y 51 grandes preguntas reúne las ideas centrales desarrolladas por Marcos Constandse Madrazo a lo largo de sus obras y las organiza como una visión integral del ser humano, su evolución y su responsabilidad.',
+    'book.humanismo.desc2': 'El recorrido parte del universo y de la evolución de la vida para llegar a la conciencia, la libertad, el trabajo, la ética y la relación con los demás. En su centro se encuentra el principio "Yo soy nosotros": reconocer que compartimos un origen y que el otro posee la misma dignidad.',
+    'book.humanismo.desc3': 'La obra integra ciencia, filosofía y espiritualidad sin presentarlas como ámbitos aislados. Su propósito no es imponer respuestas definitivas, sino ofrecer conceptos y herramientas para observar la realidad, cuestionar las propias certezas y actuar con mayor conciencia.',
+    'book.humanismo.desc4': 'El libro culmina con 51 grandes preguntas que recorren el universo, la materia, la vida, el conocimiento, la economía, la antropología, los valores y la autorrealización como una invitación abierta a continuar pensando y dialogando.',
     
     // Book keywords
     'keyword.transpersonal': 'Transpersonal',
@@ -443,6 +451,9 @@ export const translations = {
     'keyword.ethics': 'Ética',
     'keyword.leadership': 'Liderazgo',
     'keyword.evolution': 'Evolución',
+    'keyword.anthropology': 'Antropología',
+    'keyword.history': 'Historia',
+    'keyword.culture': 'Cultura',
     'keyword.common.good': 'Bien común',
     
     // Author page - Philosophy cards
@@ -921,7 +932,34 @@ export const translations = {
     'book.elarte.desc2': 'With personal reflections and analysis on context, consciousness and values, the author shares his way of being, doing and generating businesses with meaning, coherence and commitment in a world that demands depth and integrative vision.',
     'book.elarte.desc3': 'This book challenges the conventional view of the entrepreneur and proposes a leadership model based on ethics, sustainability and service to the community.',
     'book.elarte.desc4': 'Through practical examples and philosophical reflections, Constandse establishes a bridge between the business world and the search for human meaning.',
+
+    'book.humanismo.title': 'Transpersonal Evolutionary Humanism',
+    'book.humanismo.subtitle': 'Its foundations and 51 great questions',
+    'book.humanismo.excerpt': 'This work brings together the foundations of Transpersonal Evolutionary Humanism and traces a path connecting the evolution of the universe and life with consciousness, ethics, work, and responsibility toward others, culminating in 51 questions that invite thought and dialogue.',
+    'book.humanismo.desc1': 'Humanismo Evolutivo Transpersonal: sus fundamentos y 51 grandes preguntas brings together the central ideas developed by Marcos Constandse Madrazo across his books and organizes them as an integrated vision of the human being, evolution, and responsibility.',
+    'book.humanismo.desc2': 'The journey begins with the universe and the evolution of life before moving toward consciousness, freedom, work, ethics, and our relationship with others. At its center is the principle "Yo soy nosotros": recognizing our shared origin and the equal dignity of every other person.',
+    'book.humanismo.desc3': 'The book brings science, philosophy, and spirituality into conversation without treating them as isolated domains. Rather than imposing final answers, it offers concepts and tools for observing reality, questioning our certainties, and acting with greater awareness.',
+    'book.humanismo.desc4': 'The book culminates in 51 great questions spanning the universe, matter, life, knowledge, economics, anthropology, values, and self-realization as an open invitation to keep thinking and engaging in dialogue.',
     
+    'book.introduccion-al-humanismo-evolutivo-transpersonal.subtitle': 'Overcoming suffering and ignorance through the development of consciousness',
+    'book.introduccion-al-humanismo-evolutivo-transpersonal.excerpt': 'Marcos Constandse Madrazo introduces his philosophy through the development of consciousness as a way to understand suffering and guide our decisions.',
+    'book.introduccion-al-humanismo-evolutivo-transpersonal.desc1': 'The book places human beings in an evolving universe and asks how we can participate consciously in that process. It connects knowledge, experience, and work on oneself with the possibility of living more responsibly.',
+    'book.introduccion-al-humanismo-evolutivo-transpersonal.desc2': 'The book connects ideas from earlier works with the gardens at Parque Cancún, where mosaics help readers explore the origin of life, evolution, and our place in the world.',
+    'book.introduccion-al-humanismo-evolutivo-transpersonal.prologue1': 'Constandse argues that human evolution continues in our ability to learn and develop consciousness. He invites readers to consider his ideas in light of science, philosophy, and experience before drawing their own conclusions.',
+    'book.introduccion-al-humanismo-evolutivo-transpersonal.summary1': 'The book connects the history of the universe and life with questions about consciousness, knowledge, and ethics. It closes by revisiting ideas from five earlier books to show how they inform Transpersonal Evolutionary Humanism.',
+    'book.introduccion-a-la-filosofia-de-occidente.subtitle': 'A history of the ideas that transformed Western civilization',
+    'book.introduccion-a-la-filosofia-de-occidente.excerpt': 'A survey of major traditions in Western philosophy and the questions about reality, knowledge, and life that make them relevant today.',
+    'book.introduccion-a-la-filosofia-de-occidente.desc1': 'The book places thinkers and traditions in context, from the earliest questions of Greek philosophy to modern and contemporary debates. It returns to questions about how we know, what we mean by truth, and how we want to live.',
+    'book.introduccion-a-la-filosofia-de-occidente.desc2': 'The edition draws on Corrientes del Pensamiento de Occidente by Luis B. Gómez. The selection is by Marcos Constandse Madrazo and the compilation by Angélica Beatriz Ysasi Gonzalvez.',
+    'book.introduccion-a-la-filosofia-de-occidente.prologue1': 'Constandse remembers the teachers who nurtured his interest in philosophy and invites readers to question inherited ideas and think with greater freedom and responsibility.',
+    'book.introduccion-a-la-filosofia-de-occidente.summary1': 'The chapters connect the Greek search for rational explanations, the medieval dialogue between faith and reason, the Renaissance renewal of intellectual life, and modern approaches to knowledge and freedom.',
+    'book.introduccion-a-la-antropologia.subtitle': 'Human beings: origin, evolution, and culture',
+    'book.introduccion-a-la-antropologia.excerpt': 'An introduction to human origins, biological evolution, and cultural diversity, from early hominins to the languages and ways of life of human societies.',
+    'book.introduccion-a-la-antropologia.desc1': 'The book draws on anthropology, archaeology, and linguistics to explain how we reconstruct human history. It examines the physical environment, the evolution of our ancestors, and the links among language, culture, and social life.',
+    'book.introduccion-a-la-antropologia.desc2': 'The edition draws on Iniciación a la Antropología by Luis B. Gómez. The selection is by Marcos Constandse Madrazo and the compilation by Angélica Beatriz Ysasi Gonzalvez.',
+    'book.introduccion-a-la-antropologia.prologue1': 'The prologue presents anthropology as a way to investigate where we come from and better understand human diversity. Each discipline offers different evidence for reconstructing a shared history.',
+    'book.introduccion-a-la-antropologia.summary1': 'The book starts with the foundations of anthropology and the influence of the physical environment. It then examines biological evolution and archaeological evidence, and shows how linguistics helps us understand how knowledge and ways of life are passed on.',
+
     // Book keywords
     'keyword.transpersonal': 'Transpersonal',
     'keyword.philosophy': 'Philosophy',
@@ -943,6 +981,9 @@ export const translations = {
     'keyword.ethics': 'Ethics',
     'keyword.leadership': 'Leadership',
     'keyword.evolution': 'Evolution',
+    'keyword.anthropology': 'Anthropology',
+    'keyword.history': 'History',
+    'keyword.culture': 'Culture',
     'keyword.common.good': 'Common Good',
     
     // Author page - Philosophy cards

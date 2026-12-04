@@ -280,6 +280,54 @@
   font-weight: 700;
 }
 
+.courseObjectives .lessonCards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 16px;
+  padding: 0;
+  list-style: none;
+}
+
+.lessonCards li {
+  max-width: none;
+  padding: clamp(16px, 3vw, 24px);
+  background: #faf7ef;
+  border: 1px solid #dce5d2;
+  border-radius: 14px;
+}
+
+.courseObjectives .lessonCards li + li {
+  margin-top: 0;
+}
+
+.lessonCards h3 {
+  margin-block: 6px 0;
+  color: #173f2c;
+  font-size: 23px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.lessonCards p {
+  margin-top: 8px;
+}
+
+.lessonCommunityLink {
+  margin-top: 24px;
+  text-align: center;
+}
+
+@media (min-width: 1024px) {
+  .courseObjectives .lessonCards {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .lessonCards li {
+    padding: clamp(14px, 1.6vw, 24px);
+    overflow-wrap: anywhere;
+  }
+}
+
 @media (max-width: 719px) {
   .courseReader {
     grid-template-columns: 1fr;

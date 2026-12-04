@@ -4,6 +4,7 @@ import { EDUCATION_WAITLIST_URL } from '@/lib/site';
 
 import { useTx } from '@/components/design/useTx';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { useRef, type MouseEvent } from 'react';
 import { bookForLanguage } from '@/lib/book-english';
 import { books, bookCovers } from '@/data/books';
 import Image from 'next/image';
@@ -17,6 +18,16 @@ import { PhilosophersVideo, TutorialVideoButton } from "./HomepageVideos";
 export default function HomeEditorial() {
   const tx = useTx();
   const { language, t } = useLanguage();
+  const philosophersVideoTrigger = useRef<HTMLButtonElement>(null);
+  function openPhilosophersVideo(event: MouseEvent<HTMLAnchorElement>) {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const section = document.getElementById(event.currentTarget.hash.slice(1));
+    requestAnimationFrame(() => {
+      // Finish the anchor jump before the modal locks the page scroll.
+      section?.scrollIntoView({ behavior: 'instant' });
+      philosophersVideoTrigger.current?.click();
+    });
+  }
   const hub = [
     ['s1', tx('Conoce a los tres filósofos')],
     ['s2', tx('Las grandes preguntas')],
@@ -62,8 +73,8 @@ export default function HomeEditorial() {
 </figcaption>
 </figure>
 </section>
-<section aria-labelledby="hub-title" className="he-65fbe60ac he-row">
-<div className="he-37f350293 he-sized">
+<section aria-labelledby="hub-title" className="home-content-hub">
+<div className="home-content-intro">
 <h2 id="hub-title" className="he-5865219a8 he-h2">
 {tx("Explora, conoce y profundiza a través de estos 8 contenidos:")}
 </h2>
@@ -71,8 +82,8 @@ export default function HomeEditorial() {
 </div>
 <ol id="contenidos" aria-label={tx("Los 8 contenidos")} className="home-content-buttons">
 {hub.map(([id, label], index) => {
-  const content = <><span className="home-content-number">{index + 1}</span><span>{label}</span><span className="home-content-arrow" aria-hidden="true">↗</span></>;
-  return <li key={id}>{id === 's1' ? <PhilosophersVideo className="home-content-button">{content}</PhilosophersVideo> : <a href={`#${id}`} className="home-content-button">{content}</a>}</li>;
+  const content = <><span className="home-content-number">{index + 1}</span><span className="home-content-label">{label}</span><span className="home-content-arrow" aria-hidden="true">↗</span></>;
+  return <li key={id}><a href={`#${id}`} className="home-content-button" onClick={id === 's1' ? openPhilosophersVideo : undefined}>{content}</a></li>;
 })}
 </ol>
 </section>
@@ -153,9 +164,6 @@ export default function HomeEditorial() {
 <p className="he-42c9249ac">
 {tx("Sócrates, Platón y Aristóteles te acompañan para explorar las grandes preguntas de la vida desde el Humanismo Evolutivo Transpersonal.")}
 </p>
-<div className="he-6b1b061fa">
-{tx("PREGUNTAR · REFLEXIONAR · COMPRENDER")}
-</div>
 <aside className="he-262a265ce">
 <div className="he-049d5de8a">
 {tx("Nota sobre los personajes")}
@@ -172,7 +180,7 @@ export default function HomeEditorial() {
 {tx("Sócrates")}
 </div>
 <div className="he-4fd9c33ff">
-{tx("PREGUNTA")}
+{tx("PREGUNTAR")}
 </div>
 </div>
 <div className="he-a1beba773">
@@ -181,7 +189,7 @@ export default function HomeEditorial() {
 {tx("Platón")}
 </div>
 <div className="he-4fd9c33ff">
-{tx("REFLEXIONA")}
+{tx("REFLEXIONAR")}
 </div>
 </div>
 <div className="he-a1beba773">
@@ -190,11 +198,11 @@ export default function HomeEditorial() {
 {tx("Aristóteles")}
 </div>
 <div className="he-4fd9c33ff">
-{tx("COMPRENDE")}
+{tx("COMPRENDER")}
 </div>
 </div>
 </div>
-<PhilosophersVideo />
+<PhilosophersVideo triggerRef={philosophersVideoTrigger} />
 </section>
 <section id="s2" className="he-1da7f6aa5">
 <div className="he-3619f855d he-row">
@@ -348,7 +356,7 @@ export default function HomeEditorial() {
 </h2>
 </div>
 <p className="he-42c9249ac">
-{tx("Explora el pensamiento del Ing. Marcos Constandse Madrazo a través de sus cinco libros disponibles.")}
+{tx("Explora el pensamiento del Ing. Marcos Constandse Madrazo a través de sus libros.")}
 </p>
 </div>
 <div className="he-a9bef34c5 he-grid">
@@ -356,7 +364,7 @@ export default function HomeEditorial() {
   const book = bookForLanguage(source, language, t);
   return <article key={book.id} className="he-ff96ce4f1 he-row">
 <Link href={`/libros/${book.id}`}><img width="600" height="900" src={book.coverImage} alt={`${tx("Portada de")} ${book.title}`} loading="lazy" className="he-211d92610 he-sized" /></Link>
-<div className="he-355eeddb9"><span className="he-59f40951f">{String(index + 1).padStart(2, '0')}</span>
+<div className="he-355eeddb9"><span className="he-59f40951f">{String(book.collectionNumber ?? index + 1).padStart(2, '0')}</span>
 <h3 className="he-269aa0047 he-h3"><Link href={`/libros/${book.id}`}>{book.title}</Link></h3>
 {language === 'en' ? <p className="he-d30482db2">{book.subtitle}</p> : null}
 <p className="he-d30482db2">{book.excerpt}</p>

@@ -4,20 +4,23 @@ import { notFound } from 'next/navigation';
 import Link from '@/components/LocalizedLink';
 import JsonLd from '@/components/seo/JsonLd';
 import PageWrapper from '@/components/layout/PageWrapper';
-import { schoolBreak, schoolCoursePath, schoolCourses, schoolHolidays, schoolTerms, schoolYearSessions } from '@/data/school-calendar-2027';
-import { schoolCoursePreviews } from '@/data/school-course-previews';
+import { schoolBreak, schoolCoursePath, schoolHolidays, schoolTerms, schoolYearSessions } from '@/data/school-calendar-2027';
 import { pageMetadata } from '@/lib/seo';
 import { absoluteUrl, EDUCATION_WAITLIST_URL, isLanguage } from '@/lib/site';
 import styles from './classes.module.css';
 
-const weeklySchedule = Array.from({ length: 6 }, (_, index) => {
-  const day = index + 1;
-  return {
-    day,
-    courses: schoolCourses.filter(course => course.days.includes(day))
-      .sort((a, b) => a.start.localeCompare(b.start)),
-  };
-});
+import { getSchoolCourses } from '@/lib/qa-resources';
+
+function getWeeklySchedule(schoolCourses: Awaited<ReturnType<typeof getSchoolCourses>>) {
+  return Array.from({ length: 6 }, (_, index) => {
+    const day = index + 1;
+    return {
+      day,
+      courses: schoolCourses.filter(course => course.days.includes(day))
+        .sort((a, b) => a.start.localeCompare(b.start)),
+    };
+  });
+}
 
 const copy = {
   es: {
@@ -85,6 +88,8 @@ export default async function ClassesPage({ params }: Props) {
   const { lang } = await params;
   if (!isLanguage(lang)) notFound();
   const text = copy[lang];
+  const schoolCourses = await getSchoolCourses();
+  const weeklySchedule = getWeeklySchedule(schoolCourses);
   const locale = lang === 'es' ? 'es-MX' : 'en-US';
   const weekday = new Intl.DateTimeFormat(locale, { weekday: 'long', timeZone: 'UTC' });
   const date = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', timeZone: 'UTC' });
@@ -97,7 +102,7 @@ export default async function ClassesPage({ params }: Props) {
       '@type': 'ItemList',
       name: text.courses,
       itemListElement: schoolCourses.map((course, index) => {
-        const summary = schoolCoursePreviews[course.id]?.[lang]?.summary;
+        const summary = course.preview?.[lang]?.summary;
         const url = absoluteUrl(schoolCoursePath(course.id), lang);
         return {
           '@type': 'ListItem', position: index + 1, url,
@@ -131,7 +136,7 @@ export default async function ClassesPage({ params }: Props) {
       <div className="design-section-heading"><h2 id="cursos-title">{text.courses}</h2></div>
       <ul className={styles.courseGrid}>
         {schoolCourses.map(course => {
-          const summary = schoolCoursePreviews[course.id]?.[lang]?.summary;
+          const summary = course.preview?.[lang]?.summary;
           const sessions = schoolYearSessions(course.termSessions);
           return <li key={course.id} id={`curso-${course.id}`}>
             <Link href={schoolCoursePath(course.id)} className={styles.courseLink} aria-label={`${text.courseDetails}: ${course.title}`}>

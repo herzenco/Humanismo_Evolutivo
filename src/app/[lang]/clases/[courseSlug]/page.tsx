@@ -3,27 +3,22 @@ import { notFound } from 'next/navigation';
 import Link from '@/components/LocalizedLink';
 import PageWrapper from '@/components/layout/PageWrapper';
 import JsonLd from '@/components/seo/JsonLd';
-import { schoolBreak, schoolCoursePath, schoolCourses, schoolTerms } from '@/data/school-calendar-2027';
-import { schoolCoursePreviews } from '@/data/school-course-previews';
+import lessonPlans from '@/data/school-lesson-plans.json';
+import { schoolBreak, schoolCoursePath, schoolTerms } from '@/data/school-calendar-2027';
+import { getSchoolCourses } from '@/lib/qa-resources';
 import { pageMetadata } from '@/lib/seo';
 import { absoluteUrl, isLanguage } from '@/lib/site';
 import styles from '../classes.module.css';
 
 type Props = { params: Promise<{ lang: string; courseSlug: string }> };
 
-export function generateStaticParams() {
-  return schoolCourses.map(course => ({ courseSlug: course.id }));
-}
-
-export const dynamicParams = false;
-
 async function courseData(params: Props['params']) {
   const { lang, courseSlug } = await params;
   if (!isLanguage(lang)) notFound();
-  const course = schoolCourses.find(item => item.id === courseSlug);
+  const course = (await getSchoolCourses()).find(item => item.id === courseSlug);
   if (!course) notFound();
 
-  const preview = schoolCoursePreviews[course.id]?.[lang];
+  const preview = course.preview?.[lang];
   if (!preview) notFound();
   return { lang, course, preview, path: schoolCoursePath(course.id) };
 }
@@ -56,6 +51,7 @@ export default async function CoursePage({ params }: Props) {
   const teacher = course.instructor
     ? `${en ? 'Instructor' : 'Docente'}: ${course.instructor}`
     : (en ? 'Instructor to be confirmed' : 'Docente por confirmar');
+  const lessonPlan = lessonPlans[course.id as keyof typeof lessonPlans];
   const planPending = course.classPlanPending ? (en ? 'Class plan pending' : 'Plan de clases pendiente') : null;
 
   return <PageWrapper>
@@ -70,6 +66,9 @@ export default async function CoursePage({ params }: Props) {
         <p>{teacher}</p>
         {planPending ? <p className={styles.planPending}>{planPending}</p> : null}
         <p>{preview.summary}</p>
+        <a className="design-button design-button-gold" href="https://educacion.humanismoevolutivo.com/">
+          {en ? 'Enroll' : 'Inscribirme'}
+        </a>
         {preview.credit ? <p className={styles.courseCredit}>{preview.credit}</p> : null}
       </div>
     </section>
@@ -100,6 +99,22 @@ export default async function CoursePage({ params }: Props) {
           <p>{preview.exercise}</p>
         </div>
       </section>
+
+      {lessonPlan ? <section className={styles.courseObjectives} aria-labelledby="course-lesson-plan">
+        <h2 id="course-lesson-plan">{en ? 'Lesson plan' : 'Plan de clases'}</h2>
+        {lessonPlan.reference ? <p>{en ? 'Reference material from the May 2026 combined plan.' : 'Material de referencia del plan combinado de mayo de 2026.'}</p> : null}
+        {en ? <p>The lesson titles are in Spanish.</p> : null}
+        <ol className={styles.lessonCards} role="list">
+          {lessonPlan.lessons.slice(0, 5).map((lesson, index) => <li key={index}>
+            <span className="design-eyebrow">{en ? 'Class' : 'Clase'} {index + 1}</span>
+            <h3 lang="es">{lesson.title}</h3>
+            {lesson.topics ? <p lang="es">{lesson.topics}</p> : null}
+          </li>)}
+        </ol>
+        <Link href="/#s8" className={`design-button ${styles.lessonCommunityLink}`}>
+          {en ? 'Join Friends Who Evolve to learn more' : 'Únete a Amigos que evolucionan para aprender más'}
+        </Link>
+      </section> : null}
 
       {preview.objectives ? <section className={styles.courseObjectives} aria-labelledby="course-objectives">
         <h2 id="course-objectives">{en ? 'Course objectives' : 'Objetivos del curso'}</h2>

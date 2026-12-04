@@ -21,6 +21,22 @@ const catalog: Record<string, Record<Language, Download>> = {
     es: { file: 'Lo_mejor_esta_por_venir.pdf', title: 'Y lo mejor aún está por venir', language: 'es' },
     en: { file: 'Lo_mejor_esta_por_venir.pdf', title: 'The Best Is Yet to Come (Spanish edition)', language: 'es' },
   },
+  'humanismo-evolutivo-transpersonal': {
+    es: { file: 'humanismo-evolutivo-transpersonal.pdf', title: 'Humanismo Evolutivo Transpersonal', language: 'es' },
+    en: { file: 'humanismo-evolutivo-transpersonal.pdf', title: 'Transpersonal Evolutionary Humanism (Spanish edition)', language: 'es' },
+  },
+  'introduccion-al-humanismo-evolutivo-transpersonal': {
+    es: { file: 'introduccion-al-humanismo-evolutivo-transpersonal.pdf', title: 'Introducción al Humanismo Evolutivo Transpersonal', language: 'es' },
+    en: { file: 'introduccion-al-humanismo-evolutivo-transpersonal.pdf', title: 'Introduction to Transpersonal Evolutionary Humanism (Spanish edition)', language: 'es' },
+  },
+  'introduccion-a-la-filosofia-de-occidente': {
+    es: { file: 'introduccion-a-la-filosofia-de-occidente.pdf', title: 'Introducción a la Filosofía de Occidente', language: 'es' },
+    en: { file: 'introduccion-a-la-filosofia-de-occidente.pdf', title: 'Introduction to Western Philosophy (Spanish edition)', language: 'es' },
+  },
+  'introduccion-a-la-antropologia': {
+    es: { file: 'introduccion-a-la-antropologia.pdf', title: 'Introducción a la Antropología', language: 'es' },
+    en: { file: 'introduccion-a-la-antropologia.pdf', title: 'Introduction to Anthropology (Spanish edition)', language: 'es' },
+  },
 };
 export function getBookDownload(bookId: string, language: Language) {
   const download = catalog[bookId]?.[language];

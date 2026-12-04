@@ -1,4 +1,5 @@
-import { Headphones, Video } from 'lucide-react';
+import { Headphones } from 'lucide-react';
+import Image from 'next/image';
 import type { Language } from '@/lib/site';
 
 const descriptions = {
@@ -18,7 +19,6 @@ export function mediaDescription(kind: keyof typeof descriptions, language: Lang
 
 export default function MediaHero({ kind, language }: { kind: keyof typeof descriptions; language: Language }) {
   const podcasts = kind === 'podcasts';
-  const Icon = podcasts ? Headphones : Video;
   return <section className="design-media-hero">
     <div className="design-content-width design-split">
       <div>
@@ -26,7 +26,10 @@ export default function MediaHero({ kind, language }: { kind: keyof typeof descr
         <p>{mediaDescription(kind, language)}</p>
       </div>
       <div className="design-media-art" aria-hidden="true">
-        <div><Icon strokeWidth={1} />{podcasts && <span className="design-wave">▂ ▄ ▆ █ ▆ ▄ ▂</span>}</div>
+        {podcasts ? <div><Headphones strokeWidth={1} /><span className="design-wave">▂ ▄ ▆ █ ▆ ▄ ▂</span></div> :
+          <div className="design-video-hero-photo">
+            <Image src="/design/d9ef2c3feb3964e9f2f4951421e08277.webp" alt="" fill sizes="(max-width: 1023px) 250px, 320px" />
+          </div>}
         <span>HUMANISMO EVOLUTIVO</span>
       </div>
     </div>

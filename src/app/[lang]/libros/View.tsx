@@ -4,7 +4,7 @@ import { useSpanishFieldValidation } from '@/hooks/useSpanishFieldValidation';
 import BooksIntro from "@/components/design/BooksIntro";
 import { Download, BookOpen } from 'lucide-react';
 import Link from '@/components/LocalizedLink';
-import { books } from '@/data/books';
+import type { Book } from '@/data/books';
 import PageWrapper from "@/components/layout/PageWrapper";
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useEffect, useState } from 'react';
@@ -17,13 +17,13 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { bookDownloadSchema, sanitizeForAnalytics } from '@/lib/validation';
+import { sanitizeForAnalytics } from '@/lib/validation';
+import { downloadBook } from '@/lib/download-book';
 import { z } from 'zod';
 import { bookForLanguage } from '@/lib/book-english';
 
-const Libros = () => {
+const Libros = ({ books }: { books: Book[] }) => {
   const { t, language } = useLanguage();
   const displayBooks = books.map(book => bookForLanguage(book, language, t));
   const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -38,11 +38,11 @@ const Libros = () => {
 
   useEffect(() => {
     const requestedBook = new URLSearchParams(window.location.search).get('descargar');
-    if (requestedBook && books.some(book => book.id === requestedBook)) {
+    if (requestedBook && books.some(book => book.id === requestedBook && book.downloadAvailable)) {
       setSelectedBook(requestedBook);
       setIsDialogOpen(true);
     }
-  }, []);
+  }, [books]);
 
   const handleDownload = (bookId: string) => {
     setSelectedBook(bookId);
@@ -57,57 +57,24 @@ const Libros = () => {
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!fields.validate(e.currentTarget, ['name', 'email'])) return;
+    const website = String(new FormData(e.currentTarget).get('website') ?? '');
     setIsSubmitting(true);
 
     try {
       const book = books.find(b => b.id === selectedBook);
-      if (!book) return;
+      if (!book?.downloadAvailable) return;
 
-      const pdfFileName = book.pdfUrl;
-      const bookName = book.title;
-
-      // Validate form data with Zod schema
-      const validatedData = bookDownloadSchema.parse({
-        name: formData.name.trim(),
-        email: formData.email.trim(),
-        book_downloaded: bookName.trim()
-      }) as { name: string; email: string; book_downloaded: string };
-
-      // Save validated data to database
-      const { error } = await supabase
-        .from('book_downloads')
-        .insert(validatedData);
-
-      if (error) throw error;
-
-      // Track with GTM using sanitized data
-      (window as any).dataLayer?.push({
+      const download = await downloadBook({
+        bookId: book.id, language, ...formData, website,
+        ...(book.managed ? { managed: { url: language === 'en' ? book.pdfUrlEn || book.pdfUrl : book.pdfUrl, title: book.title } } : {}),
+      });
+      window.dataLayer?.push({
         event: 'download_book_submit',
         book_id: selectedBook,
-        book_title: sanitizeForAnalytics(bookName),
-        location: 'libros_page'
+        book_title: sanitizeForAnalytics(download.title),
+        location: 'libros_page',
       });
-
       setIsSubmitted(true);
-
-      setTimeout(async () => {
-        try {
-          const res = await fetch(pdfFileName);
-          if (!res.ok) throw new Error('HTTP ' + res.status);
-          const blob = await res.blob();
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = bookName + '.pdf';
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
-          URL.revokeObjectURL(url);
-        } catch (downloadError) {
-          console.error('Download error:', downloadError);
-          toast.error(t('download.error'));
-        }
-      }, 300);
 
       setTimeout(() => {
         setIsSubmitted(false);
@@ -135,7 +102,7 @@ const Libros = () => {
   return (
     <PageWrapper>
       {/* Sophisticated Hero Section */}
-      <BooksIntro />
+      <BooksIntro bookCount={books.length} />
 
       {/* Premium Books Grid */}
       <section id="obras" className="design-book-list">
@@ -143,7 +110,7 @@ const Libros = () => {
           <div className="design-section-heading"><span className="design-eyebrow">{language === 'es' ? 'LAS OBRAS' : 'THE BOOKS'}</span><h2>{language === 'es' ? 'Un camino a través de la lectura' : 'A journey through reading'}</h2></div>
           {displayBooks.map((book, index) => <article className="design-book-row" key={book.id}>
             <Link href={`/libros/${book.id}`} className="design-book-cover" aria-label={book.title}><img src={book.coverImage} alt={book.title} loading="lazy" /></Link>
-            <div className="design-book-body"><span className="design-eyebrow">{String(index + 1).padStart(2, '0')} · {book.keywords[0]}</span><h2><Link href={`/libros/${book.id}`}>{book.title}</Link></h2><p className="design-book-subtitle">{book.subtitle}</p><p>{book.excerpt}</p><div className="design-tags">{book.keywords.slice(0, 3).map(keyword => <span key={keyword}>{keyword}</span>)}</div><div className="design-actions"><Link href={`/libros/${book.id}`} className="design-button">{language === 'es' ? 'Explorar el libro' : 'Explore the book'} <BookOpen size={18} /></Link>{book.downloadAvailable ? <button type="button" className="design-button design-button-outline" onClick={() => handleDownload(book.id)}><Download size={18} />{language === 'es' ? 'Descargar libro (PDF)' : 'Download book (PDF)'}</button> : null}</div></div>
+            <div className="design-book-body"><span className="design-eyebrow">{String(book.collectionNumber ?? index + 1).padStart(2, '0')} · {book.keywords[0]}</span><h2><Link href={`/libros/${book.id}`}>{book.title}</Link></h2><p className="design-book-subtitle">{book.subtitle}</p><p>{book.excerpt}</p><div className="design-tags">{book.keywords.slice(0, 3).map(keyword => <span key={keyword}>{keyword}</span>)}</div><div className="design-actions"><Link href={`/libros/${book.id}`} className="design-button">{language === 'es' ? 'Explorar el libro' : 'Explore the book'} <BookOpen size={18} /></Link>{book.downloadAvailable ? <button type="button" className="design-button design-button-outline" onClick={() => handleDownload(book.id)}><Download size={18} />{language === 'es' ? 'Descargar libro (PDF)' : 'Download book (PDF)'}</button> : null}</div></div>
           </article>)}
         </div>
       </section>
@@ -197,6 +164,7 @@ const Libros = () => {
 
           {!isSubmitted && (
             <form noValidate onSubmit={handleSubmit}>
+              <div hidden aria-hidden="true"><input name="website" tabIndex={-1} autoComplete="off" /></div>
               <div className="grid gap-4 py-4">
                 <div className="grid gap-2">
                   <label htmlFor="name" className="text-sm font-medium">

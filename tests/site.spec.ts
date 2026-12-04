@@ -1,12 +1,15 @@
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { books } from '../src/data/books';
+import { schoolCourses, schoolYearSessions } from '../src/data/school-calendar-2027';
+import { schoolCoursePreviews } from '../src/data/school-course-previews';
+import { publishedQuestions, questionPath } from '../src/data/questions';
+import { videoLibrary } from '../src/data/video-library';
 import { homeVideos } from '../src/config/home-videos';
 import { getBookDownload } from '../src/lib/book-downloads';
 import { indexablePaths } from '../src/lib/indexable-paths';
 import { EN_ENABLED, PORTAL_ENABLED } from '../src/lib/release-flags';
 import { EDUCATION_WAITLIST_URL, SITE_URL, absoluteUrl, localizedPath } from '../src/lib/site';
-const fixture = 'http://127.0.0.1:54329';
 
 test('every book has an existing valid PDF for both languages', () => {
   for (const book of books) for (const language of ['es', 'en'] as const) {
@@ -171,7 +174,18 @@ test('home controls retain names from their visible content', async ({ page }) =
   await page.goto('/');
   await expect(page.locator('header .site-brand')).toHaveAccessibleName('Humanismo Evolutivo Transpersonal');
   await expect(page.locator('header .site-brand-logo')).toHaveAccessibleName('Humanismo Evolutivo Transpersonal');
-  await expect(page.getByRole('button', { name: /Conoce a los tres filósofos/i })).toBeVisible();
+  const philosophersLink = page.getByRole('link', { name: /Conoce a los tres filósofos/i });
+  await expect(philosophersLink).toHaveAttribute('href', '#s1');
+  await philosophersLink.click();
+  await expect(page).toHaveURL(/#s1$/);
+  const player = page.getByRole('dialog', { name: 'Introducción al Humanismo Evolutivo' });
+  await expect(player).toBeVisible();
+  await expect.poll(() => page.locator('#s1 h2').evaluate(heading => {
+    const { top, bottom } = heading.getBoundingClientRect();
+    const headerBottom = document.querySelector('.site-header')?.getBoundingClientRect().bottom ?? 0;
+    return top >= headerBottom && bottom <= window.innerHeight;
+  })).toBe(true);
+  await page.keyboard.press('Escape');
   await expect(page.getByRole('button', { name: 'Ver el video de los tres filósofos' })).toBeVisible();
   await expect(page.locator('button.he-abf7b48b8')).toHaveAccessibleName(/documental.*Parque Cancún/i);
   await expect(page.locator('img.he-documentary-poster')).toHaveAccessibleName('Parque Cancún');
@@ -179,6 +193,88 @@ test('home controls retain names from their visible content', async ({ page }) =
   await page.goto('/libros');
   await expect(page.getByText('Biografía MCM', { exact: true })).toHaveCount(0);
   await expect(page.locator('a[href*="biografia-mcm"]')).toHaveCount(0);
+  await expect(page.locator('.design-book-row')).toHaveCount(9);
+  await expect(page.locator('.design-book-row .design-eyebrow')).toHaveText(
+    ['01', '02', '03', '04', '05', '07', '08', '09', '10'].map(number => new RegExp(`^${number} ·`)),
+  );
+});
+
+test('homepage cards fit phone and tablet widths without colliding with their arrows', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem(`welcomeVideoSeen:${homeVideos.introduction.id}`, 'true'));
+  for (const width of [320, 639, 640, 768, 925, 1024, 1100]) {
+    await page.setViewportSize({ width, height: 925 });
+    await page.goto('/');
+    const links = page.locator('#contenidos a');
+    await expect(links).toHaveCount(8);
+    const metrics = await links.evaluateAll(items => {
+      const cardsFit = items.every(item => {
+        const box = item.getBoundingClientRect();
+        const label = item.querySelector('.home-content-label')!;
+        const arrow = item.querySelector('.home-content-arrow')!.getBoundingClientRect();
+        const range = document.createRange();
+        range.selectNodeContents(label);
+        return [...range.getClientRects()].every(line => line.left >= box.left && line.right <= arrow.left + 1);
+      });
+      return { cardsFit, sharedRow: items[0].getBoundingClientRect().top === items[1].getBoundingClientRect().top };
+    });
+    expect(metrics, `Homepage at ${width}px`).toEqual({ cardsFit: true, sharedRow: width >= 640 });
+    if (width === 925) {
+      const heading = await page.locator('#hub-title').boundingBox();
+      const cards = await page.locator('#contenidos').boundingBox();
+      expect(heading!.y + heading!.height).toBeLessThan(cards!.y);
+      expect(cards!.width).toBeGreaterThan(800);
+    }
+  }
+});
+
+test('public page templates fit narrow phones and tablets, including the open mobile menu', async ({ page }) => {
+  test.setTimeout(90000);
+  const routes = ['/', '/autor', '/vision', '/jardines', '/eventos', '/eventos/smge-2025', '/contacto', '/libros', '/libros/yo-soy-nosotros', '/clases', '/clases/introduccion-a-la-filosofia', '/videos', '/podcasts', '/medios/yo-soy-nosotros/introduccion-yo-soy-nosotros', '/resources', '/boletin', '/51preguntas', '/51preguntas/pregunta_51', '/buscar?q=filosofia', '/privacidad'];
+  for (const width of [320, 390, 768, 925, 1024]) {
+    await page.setViewportSize({ width, height: 725 });
+    for (const route of routes) {
+      const response = await page.goto(route, { waitUntil: 'domcontentloaded' });
+      expect(response?.ok(), route).toBe(true);
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      expect(overflow, `${route} at ${width}px`).toBeLessThanOrEqual(1);
+      const clipped = await page.locator('main h1, main h2, main h3').evaluateAll(headings => headings
+        .filter(heading => heading.clientWidth > 1 && heading.scrollWidth > heading.clientWidth + 3)
+        .map(heading => heading.textContent));
+      expect(clipped, `Clipped headings on ${route} at ${width}px`).toEqual([]);
+    }
+  }
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto('/libros');
+  await page.getByRole('button', { name: 'Abrir menú' }).click();
+  const mobile = page.getByRole('navigation', { name: 'Menú principal' });
+  await expect(mobile.getByRole('link', { name: 'Buscar' })).toHaveAttribute('href', '/buscar');
+  await mobile.getByText('Recursos').click();
+  await expect(mobile.getByRole('link', { name: 'Preguntas' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  // The first Escape closes the disclosure and the second closes the menu.
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('button', { name: 'Abrir menú' })).toBeFocused();
+});
+
+test('video and download dialogs stay inside a short landscape viewport', async ({ page }) => {
+  await page.setViewportSize({ width: 568, height: 320 });
+  await page.addInitScript(() => localStorage.setItem(`welcomeVideoSeen:${homeVideos.introduction.id}`, 'true'));
+  for (const [route, trigger] of [
+    ['/', 'Ver el video de los tres filósofos'],
+    ['/libros', 'Descargar libro (PDF)'],
+  ]) {
+    await page.goto(route);
+    await page.getByRole('button', { name: trigger, exact: true }).first().click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toBeVisible();
+    await expect.poll(() => dialog.evaluate(node => {
+      const { top, right, bottom, left } = node.getBoundingClientRect();
+      return top >= 0 && right <= innerWidth + 1 && bottom <= innerHeight + 1 && left >= 0;
+    })).toBe(true);
+    await expect(dialog.getByRole('button', { name: 'Cerrar' })).toBeInViewport();
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+  }
 });
 
 test('old language preferences do not break hydration and language navigation preserves the page', async ({ page }) => {
@@ -200,11 +296,22 @@ test('old language preferences do not break hydration and language navigation pr
   expect(errors).toEqual([]);
 });
 
-for (const path of ['/libros', '/libros/lo-mejor-esta-por-venir']) {
-  test(`${path} downloads the book and omits personal data from analytics`, async ({ page, request }) => {
+for (const [path, bookId, filenamePart] of [
+  ['/libros', 'lo-mejor-esta-por-venir', 'venir'],
+  ['/libros/lo-mejor-esta-por-venir', 'lo-mejor-esta-por-venir', 'venir'],
+  ['/libros/introduccion-al-humanismo-evolutivo-transpersonal', 'introduccion-al-humanismo-evolutivo-transpersonal', 'Introducción al Humanismo Evolutivo Transpersonal.pdf'],
+  ['/libros/introduccion-a-la-filosofia-de-occidente', 'introduccion-a-la-filosofia-de-occidente', 'Introducción a la Filosofía de Occidente.pdf'],
+  ['/libros/introduccion-a-la-antropologia', 'introduccion-a-la-antropologia', 'Introducción a la Antropología.pdf'],
+]) {
+  test(`${path} downloads the book and omits personal data from analytics`, async ({ page }) => {
+    const leads: unknown[] = [];
+    await page.route('**/api/book-downloads', route => {
+      leads.push(route.request().postDataJSON());
+      return route.fulfill({ json: { ok: true } });
+    });
     await page.goto(path);
     if (path === '/libros') {
-      const bookLink = page.locator('a[href="/libros/lo-mejor-esta-por-venir"]').filter({ hasText: /Explor/ }).first();
+      const bookLink = page.locator(`a[href="/libros/${bookId}"]`).filter({ hasText: /Explor/ }).first();
       await bookLink.locator('..').getByRole('button').click();
     } else {
       await page.getByRole('button', { name: 'Descargar Libro', exact: true }).click();
@@ -216,9 +323,10 @@ for (const path of ['/libros', '/libros/lo-mejor-esta-por-venir']) {
     const downloadPromise = page.waitForEvent('download');
     await dialog.locator('button[type="submit"]').click();
     const download = await downloadPromise;
-    expect(download.suggestedFilename()).toContain('venir');
-    const state = await (await request.get(`${fixture}/test/state`)).json();
-    expect(state.book_downloads.at(-1).book_downloaded).toContain('venir');
+    expect(download.suggestedFilename()).toContain(filenamePart);
+    expect(leads).toEqual([{
+      name: 'Test Reader', email: 'reader@example.test', bookId, website: '',
+    }]);
     const analytics = await page.evaluate(() => JSON.stringify(window.dataLayer ?? []));
     if (path !== '/libros') expect(analytics).toContain('book_download_form_submit');
     expect(analytics).not.toContain('reader@example.test');
@@ -226,8 +334,77 @@ for (const path of ['/libros', '/libros/lo-mejor-esta-por-venir']) {
   });
 }
 
-test('failed download registration never reports success or triggers a file', async ({ page, request }) => {
-  await request.post(`${fixture}/test/fail-downloads`, { data: { fail: true } });
+const courseCredit = 'Curso basado en la obra de Luis B. Gómez y de Marcos Constandse.';
+const catalogBlurbs = [
+  'Una visión transpersonal del mundo: de la pregunta por el ser al desarrollo de la consciencia.',
+  'Explora la relación entre la conciencia, la naturaleza y nuestra responsabilidad con la vida.',
+  'Un recorrido por la evolución, el imperativo ético y el trabajo consciente al servicio del bien común.',
+  'El trabajo, la ética y la empresa como caminos de autorrealización y transformación social.',
+];
+
+test('2027 clases pages show sheet descriptions, teachers, plans and the Saturday overlap', async ({ page, request }) => {
+  test.setTimeout(60_000);
+  const redirect = await request.get('/en/clases', { maxRedirects: 0 });
+  expect(redirect.status()).toBe(308);
+  expect(new URL(redirect.headers().location, 'http://127.0.0.1').pathname).toBe('/clases');
+
+  await page.goto('/clases');
+  const titles = await page.locator('section[aria-labelledby="cursos-title"] h3').allTextContents();
+  expect(titles).toEqual(schoolCourses.map(course => course.title));
+  const listing = await page.content();
+  expect(listing).not.toContain('Aída');
+  expect(listing).not.toContain('45 lecciones');
+  expect(listing).not.toContain('11 lecciones');
+  expect(listing).not.toContain(courseCredit);
+  expect(listing).not.toMatch(/drive\.google|docs\.google/i);
+  for (const blurb of catalogBlurbs) expect(listing).not.toContain(blurb);
+
+  for (const course of schoolCourses) {
+    const card = page.locator(`#curso-${course.id}`);
+    const teacher = course.instructor ? `Docente: ${course.instructor}` : 'Docente por confirmar';
+    await expect(card).toContainText(schoolCoursePreviews[course.id].es.summary);
+    await expect(card).toContainText(`${schoolYearSessions(course.termSessions)} sesiones`);
+    await expect(card).toContainText(teacher);
+    if (course.classPlanPending) await expect(card).toContainText('Plan de clases pendiente');
+    else await expect(card.getByText('Plan de clases pendiente')).toHaveCount(0);
+  }
+
+  const saturday = page.locator('section[aria-labelledby="horario-dia-6"]');
+  for (const title of ['Historia de las Religiones', 'Filosofía para niños']) {
+    const item = saturday.locator('li').filter({ hasText: title });
+    await expect(item).toContainText('10:00');
+    await expect(item).toContainText('11:00');
+  }
+  await expect(saturday.locator('li').filter({ hasText: 'El arte de ser empresario' })).toContainText('11:00');
+
+  for (const course of schoolCourses) {
+    await page.goto(`/clases/${course.id}`);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(course.title);
+    const teacher = course.instructor ? `Docente: ${course.instructor}` : 'Docente por confirmar';
+    await expect(page.getByText(teacher, { exact: true })).toBeVisible();
+    if (course.classPlanPending) await expect(page.getByText('Plan de clases pendiente', { exact: true })).toBeVisible();
+    else await expect(page.getByText('Plan de clases pendiente')).toHaveCount(0);
+    if (schoolCoursePreviews[course.id].es.credit) await expect(page.getByText(courseCredit, { exact: true })).toBeVisible();
+    else await expect(page.getByText(courseCredit)).toHaveCount(0);
+    await expect(page.getByText('Docente: Aída', { exact: true })).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Inscribirme' })).toHaveAttribute('href', 'https://educacion.humanismoevolutivo.com/');
+    if (course.classPlanPending) {
+      await expect(page.getByRole('heading', { name: 'Plan de clases', exact: true })).toHaveCount(0);
+    } else {
+      const lessonPlan = page.getByRole('region', { name: 'Plan de clases', exact: true });
+      await expect(lessonPlan.getByRole('listitem')).toHaveCount(5);
+      const cardTops = await lessonPlan.getByRole('listitem').evaluateAll(items => items.map(item => item.getBoundingClientRect().top));
+      expect(new Set(cardTops).size).toBe(1);
+      await expect(lessonPlan.getByRole('link', { name: 'Únete a Amigos que evolucionan para aprender más' })).toHaveAttribute('href', '/#s8');
+    }
+    const html = await page.content();
+    expect(html).not.toMatch(/drive\.google|docs\.google/i);
+    await expect(page.locator('time').first()).toHaveText(course.start);
+  }
+});
+
+test('failed download registration never reports success or triggers a file', async ({ page }) => {
+  await page.route('**/api/book-downloads', route => route.fulfill({ status: 503, json: { ok: false } }));
   let downloads = 0; page.on('download', () => downloads++);
   await page.goto('/libros/lo-mejor-esta-por-venir');
   await page.getByRole('button', { name: 'Descargar Libro', exact: true }).click();
@@ -236,6 +413,56 @@ test('failed download registration never reports success or triggers a file', as
   await dialog.locator('button[type="submit"]').click();
   await expect(page.getByText('No se pudo descargar', { exact: true })).toBeVisible();
   await expect(dialog.locator('form')).toBeVisible(); expect(downloads).toBe(0);
-  await request.post(`${fixture}/test/fail-downloads`, { data: { fail: false } });
 });
 
+
+
+test('Vision tabs switch between the essay and the personal creed', async ({ page }) => {
+  await page.goto('/vision');
+  await expect(page.getByRole('tab', { name: 'Visión' })).toHaveAttribute('aria-selected', 'true');
+  await page.getByRole('tab', { name: 'Credo personal' }).click();
+  await expect(page.getByRole('tab', { name: 'Visión' })).toHaveAttribute('aria-selected', 'false');
+  await expect(page.getByRole('tab', { name: 'Credo personal' })).toHaveCSS('background-color', 'rgb(250, 247, 239)');
+  await expect(page.getByRole('heading', { name: 'Credo personal' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'La fuente de la que bebí:' })).toBeHidden();
+  const index = page.getByRole('navigation', { name: 'En este ensayo' });
+  await expect(index.getByRole('link')).toHaveCount(4);
+  await index.getByRole('link').last().click();
+  await expect(page).toHaveURL(/#credo-realizacion$/);
+});
+
+test('November newsletter opens a dedicated edition and confirmation routes still resolve', async ({ page, request }) => {
+  await page.goto('/boletin');
+  await page.getByRole('link', { name: 'Leer edición' }).first().click();
+  await expect(page).toHaveURL(/\/boletin\/noviembre-2026$/);
+  await expect(page.getByRole('heading', { name: 'Un jardín para mirar de nuevo' })).toBeVisible();
+  expect((await request.get('/boletin/confirmar')).ok()).toBe(true);
+  expect((await request.get('/boletin/abril-1999')).status()).toBe(404);
+});
+
+test('all question pages render their answer and show a video only when one is published', async ({ request }) => {
+  for (const question of publishedQuestions()) {
+    const response = await request.get(questionPath(question));
+    expect(response.ok(), `Question ${question.number}`).toBe(true);
+    const html = await response.text();
+    expect(html).toContain('id="question-narration"');
+    expect(html.includes('<video'), `Video on question ${question.number}`).toBe(Boolean(question.videos?.length));
+    expect(html).not.toMatch(/question-video-notify|question-video-coming-soon|Avísenme cuando esté disponible/);
+  }
+});
+
+test('Videos shows the complete library and can play a published question', async ({ page }) => {
+  const questionCount = publishedQuestions().reduce((count, question) => count + (question.videos?.length ?? 0), 0);
+  await page.goto('/videos');
+  const hero = page.locator('.design-video-hero-photo img');
+  await expect(hero).toBeVisible();
+  await expect.poll(() => hero.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
+  const cards = page.locator('.video-gallery-card');
+  await expect(cards).toHaveCount(videoLibrary(key => key, 'es').length + questionCount);
+  await page.getByRole('combobox', { name: 'Categoría de videos' }).selectOption('questions');
+  await expect(cards).toHaveCount(questionCount);
+  await page.getByRole('searchbox', { name: 'Buscar videos' }).fill('como se inicio el universo actual');
+  await expect(cards).toHaveCount(1);
+  await cards.first().getByRole('button', { name: /^Ver video/ }).click();
+  await expect(page.getByRole('dialog').locator('video')).toHaveAttribute('src', /pregunta_1\/horizontal\.mp4$/);
+});
