@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { getBooks } from '@/lib/qa-resources';
 import { hashToken, hasHoneypot, newsletterOrigin } from '@/lib/newsletter';
 import { createNewsletterClient } from '@/lib/supabase/newsletter';
+import { bookDownloadsEnabled } from '@/lib/qa-gate';
 
 const schema = z.object({
   name: z.string().trim().min(1).max(100),
@@ -13,6 +14,7 @@ const reply = (status: number) => Response.json({ ok: status === 200 }, {
 });
 
 export async function POST(request: Request) {
+  if (!bookDownloadsEnabled()) return reply(404);
   const origin = new URL(request.url).origin;
   if (process.env.VERCEL === '1' ? !newsletterOrigin(request) : request.headers.get('origin') !== origin) return reply(403);
   if (request.headers.get('content-type')?.split(';')[0]?.trim() !== 'application/json') return reply(415);

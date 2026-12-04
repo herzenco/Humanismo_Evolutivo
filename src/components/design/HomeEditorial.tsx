@@ -15,7 +15,7 @@ import Link from '@/components/LocalizedLink';
 import { PhilosophersVideo, TutorialVideoButton } from "./HomepageVideos";
 
 // Ported from the supplied Inicio.html; navigation uses application routes.
-export default function HomeEditorial() {
+export default function HomeEditorial({ downloadsEnabled }: { downloadsEnabled: boolean }) {
   const tx = useTx();
   const { language, t } = useLanguage();
   const philosophersVideoTrigger = useRef<HTMLButtonElement>(null);
@@ -791,7 +791,7 @@ Acceso anticipado
 </article>
 </div>
 </section>
-<section id="descargas" aria-labelledby="download-title" className="he-76bb15af4">
+{downloadsEnabled && <section id="descargas" aria-labelledby="download-title" className="he-76bb15af4">
 <div className="he-70dacc86f he-row">
 <div className="he-780634c87 he-sized">
 <div className="he-971633377">
@@ -898,7 +898,7 @@ Acceso anticipado
 </Link>
 </article>
 </div>
-</section>
+</section>}
 <section id="portal" aria-labelledby="portal-title" className="he-f1875aa15">
 <div className="he-9d8773e24 he-row">
 <div className="he-cddefe03b he-sized">

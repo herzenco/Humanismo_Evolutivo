@@ -5,6 +5,7 @@ import { restoreSpanishBookTitles } from '@/lib/book-english';
 import { getBooks } from '@/lib/qa-resources';
 import { pageMetadata } from '@/lib/seo';
 import { isLanguage } from '@/lib/site';
+import { bookDownloadsEnabled } from '@/lib/qa-gate';
 import { contentDictionary } from '@/lib/content';
 import { getPublicSiteData } from '@/lib/public-content';
 type Params = { lang: string; bookId: string };
@@ -24,5 +25,5 @@ export default async function Page({ params }: { params: Promise<Params> }) {
   const resolved = await params;
   const books = await getBooks();
   if (!isLanguage(resolved.lang) || !books.some(item => item.id === resolved.bookId)) notFound();
-  return <View bookId={resolved.bookId} books={books} />;
+  return <View bookId={resolved.bookId} books={books} downloadsEnabled={bookDownloadsEnabled()} />;
 }

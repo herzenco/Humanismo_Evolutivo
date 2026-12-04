@@ -24,7 +24,9 @@ import { downloadBook } from '@/lib/download-book';
 import { z } from 'zod';
 import { BookStructuredData } from '@/components/seo/StructuredData';
 
-export default function BookDetailPage({ bookId, books }: { bookId: string; books: Book[] }) {
+export default function BookDetailPage({ bookId, books, downloadsEnabled }: {
+  bookId: string; books: Book[]; downloadsEnabled: boolean;
+}) {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const fields = useSpanishFieldValidation();
   const [formData, setFormData] = useState({
@@ -179,14 +181,14 @@ export default function BookDetailPage({ bookId, books }: { bookId: string; book
                   </div>
                 </div>
 
-                <Button
+                {downloadsEnabled && book.downloadAvailable && <Button
                   onClick={handleDownload}
                   className="bg-gold hover:bg-gold-light text-navy-dark inline-flex items-center"
                   size="lg"
                 >
                   <Download size={18} className="mr-2" />
                   {label('Descargar Libro', 'Download book')}
-                </Button>
+                </Button>}
               </motion.div>
             </div>
 
@@ -333,7 +335,7 @@ export default function BookDetailPage({ bookId, books }: { bookId: string; book
       </section>
 
       {/* Download Dialog */}
-      <Dialog open={isDialogOpen} onOpenChange={(open) => {
+      {downloadsEnabled && book.downloadAvailable && <Dialog open={isDialogOpen} onOpenChange={(open) => {
           if (!open) fields.clear();
           setIsDialogOpen(open);
         }}>
@@ -420,7 +422,7 @@ export default function BookDetailPage({ bookId, books }: { bookId: string; book
             </form>
           )}
         </DialogContent>
-      </Dialog>
+      </Dialog>}
     </PageWrapper>
   );
 }
