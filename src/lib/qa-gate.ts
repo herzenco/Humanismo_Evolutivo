@@ -9,6 +9,10 @@ export function qaGateEnabled(env: Record<string, string | undefined> = process.
   return env.VERCEL_PROJECT_ID === QA_PROJECT_ID || env.QA_GATE_ENABLED === 'true';
 }
 
+export function bookDownloadsEnabled(env: Record<string, string | undefined> = process.env) {
+  return env.VERCEL_PROJECT_ID === QA_PROJECT_ID || env.BOOK_DOWNLOADS_ENABLED === 'true';
+}
+
 export function qaGateConfig(env: Record<string, string | undefined> = process.env): QaGateConfig {
   const passwordHash = env.QA_GATE_PASSWORD_HASH ?? '';
   const secret = env.QA_GATE_SECRET ?? '';

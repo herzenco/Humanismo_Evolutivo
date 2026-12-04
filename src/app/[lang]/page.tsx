@@ -3,6 +3,7 @@ import View from './View';
 import { pageMetadata } from '@/lib/seo';
 import JsonLd from '@/components/seo/JsonLd';
 import { absoluteUrl, SITE_NAME, isLanguage } from '@/lib/site';
+import { bookDownloadsEnabled } from '@/lib/qa-gate';
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params;
   if (!isLanguage(lang)) notFound();
@@ -18,6 +19,6 @@ export default function Page() {
         { '@type': 'Organization', '@id': `${url}#fundacion`, url, name: 'Fundación Humanismo Evolutivo' },
       ],
     }} />
-    <View />
+    <View downloadsEnabled={bookDownloadsEnabled()} />
   </>;
 }

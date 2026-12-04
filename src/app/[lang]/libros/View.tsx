@@ -23,7 +23,7 @@ import { downloadBook } from '@/lib/download-book';
 import { z } from 'zod';
 import { bookForLanguage } from '@/lib/book-english';
 
-const Libros = ({ books }: { books: Book[] }) => {
+const Libros = ({ books, downloadsEnabled }: { books: Book[]; downloadsEnabled: boolean }) => {
   const { t, language } = useLanguage();
   const displayBooks = books.map(book => bookForLanguage(book, language, t));
   const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -37,12 +37,13 @@ const Libros = ({ books }: { books: Book[] }) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
+    if (!downloadsEnabled) return;
     const requestedBook = new URLSearchParams(window.location.search).get('descargar');
     if (requestedBook && books.some(book => book.id === requestedBook && book.downloadAvailable)) {
       setSelectedBook(requestedBook);
       setIsDialogOpen(true);
     }
-  }, [books]);
+  }, [books, downloadsEnabled]);
 
   const handleDownload = (bookId: string) => {
     setSelectedBook(bookId);
@@ -110,13 +111,13 @@ const Libros = ({ books }: { books: Book[] }) => {
           <div className="design-section-heading"><span className="design-eyebrow">{language === 'es' ? 'LAS OBRAS' : 'THE BOOKS'}</span><h2>{language === 'es' ? 'Un camino a través de la lectura' : 'A journey through reading'}</h2></div>
           {displayBooks.map((book, index) => <article className="design-book-row" key={book.id}>
             <Link href={`/libros/${book.id}`} className="design-book-cover" aria-label={book.title}><img src={book.coverImage} alt={book.title} loading="lazy" /></Link>
-            <div className="design-book-body"><span className="design-eyebrow">{String(book.collectionNumber ?? index + 1).padStart(2, '0')} · {book.keywords[0]}</span><h2><Link href={`/libros/${book.id}`}>{book.title}</Link></h2><p className="design-book-subtitle">{book.subtitle}</p><p>{book.excerpt}</p><div className="design-tags">{book.keywords.slice(0, 3).map(keyword => <span key={keyword}>{keyword}</span>)}</div><div className="design-actions"><Link href={`/libros/${book.id}`} className="design-button">{language === 'es' ? 'Explorar el libro' : 'Explore the book'} <BookOpen size={18} /></Link>{book.downloadAvailable ? <button type="button" className="design-button design-button-outline" onClick={() => handleDownload(book.id)}><Download size={18} />{language === 'es' ? 'Descargar libro (PDF)' : 'Download book (PDF)'}</button> : null}</div></div>
+            <div className="design-book-body"><span className="design-eyebrow">{String(book.collectionNumber ?? index + 1).padStart(2, '0')} · {book.keywords[0]}</span><h2><Link href={`/libros/${book.id}`}>{book.title}</Link></h2><p className="design-book-subtitle">{book.subtitle}</p><p>{book.excerpt}</p><div className="design-tags">{book.keywords.slice(0, 3).map(keyword => <span key={keyword}>{keyword}</span>)}</div><div className="design-actions"><Link href={`/libros/${book.id}`} className="design-button">{language === 'es' ? 'Explorar el libro' : 'Explore the book'} <BookOpen size={18} /></Link>{downloadsEnabled && book.downloadAvailable ? <button type="button" className="design-button design-button-outline" onClick={() => handleDownload(book.id)}><Download size={18} />{language === 'es' ? 'Descargar libro (PDF)' : 'Download book (PDF)'}</button> : null}</div></div>
           </article>)}
         </div>
       </section>
 
 
-      <Dialog open={isDialogOpen} onOpenChange={(open) => {
+      {downloadsEnabled && <Dialog open={isDialogOpen} onOpenChange={(open) => {
           if (!open) fields.clear();
           setIsDialogOpen(open);
         }}>
@@ -210,7 +211,7 @@ const Libros = ({ books }: { books: Book[] }) => {
             </form>
           )}
         </DialogContent>
-      </Dialog>
+      </Dialog>}
     </PageWrapper>
   );
 };
