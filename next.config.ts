@@ -1,6 +1,18 @@
 import type { NextConfig } from "next";
 import { EN_ENABLED, PORTAL_ENABLED } from "./src/lib/release-flags";
 
+function supabaseStoragePattern() {
+  const raw = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
+  if (!raw) return null;
+  try {
+    const hostname = new URL(raw).hostname;
+    if (!/^[a-z0-9]+\.supabase\.co$/.test(hostname)) return null;
+    return { protocol: "https" as const, hostname, pathname: "/storage/v1/object/public/**" };
+  } catch {
+    return null;
+  }
+}
+
 const securityHeaders = [
   { key: "Content-Security-Policy", value: "base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
@@ -8,6 +20,8 @@ const securityHeaders = [
   { key: "X-Frame-Options", value: "DENY" },
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()" },
 ];
+
+const storagePattern = supabaseStoragePattern();
 
 const nextConfig: NextConfig = {
   experimental: { globalNotFound: true },
@@ -59,13 +73,7 @@ const nextConfig: NextConfig = {
     };
   },
   images: {
-    remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "qlqkdininewormskpnya.supabase.co",
-        pathname: "/storage/v1/object/public/**",
-      },
-    ],
+    remotePatterns: storagePattern ? [storagePattern] : [],
   },
 };
 
