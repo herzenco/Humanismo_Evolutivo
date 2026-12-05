@@ -3,7 +3,7 @@ import { cache } from 'react';
 import { unstable_rethrow } from 'next/navigation';
 import { qaGateEnabled } from '@/lib/qa-gate';
 import { z } from 'zod';
-import { getSupabaseConfig, isSupabaseConfigured } from '@/lib/supabase/config';
+import { getSupabaseConfig, isSupabaseConfigured, supabaseProjectOrigin } from '@/lib/supabase/config';
 import { articlePayload, newsletterDesign, newsletterPayload, bookPayload, coursePayload, podcastPayload, questionPayload, resourceRow, type ResourceKind } from './qa-resource-contract';
 import { resourceArticles, type ResourceArticle } from '@/data/resources';
 
@@ -16,19 +16,19 @@ import { books } from '@/data/books';
 import { podcastSeries } from '@/data/media';
 import type { Language } from '@/lib/site';
 
-const qaSupabaseUrl = 'https://nywgzeucqbfgvyjfmvgt.supabase.co';
-
 export function qaResourceReaderConfig() {
   const token = process.env.QA_RESOURCE_READER_TOKEN?.trim();
   if (!token || !/^[a-f0-9]{64}$/.test(token)) return null;
+  const resourceUrl = supabaseProjectOrigin(process.env.QA_RESOURCE_SUPABASE_URL);
+  if (!resourceUrl) return null;
 
   const explicitKey = process.env.QA_RESOURCE_SUPABASE_PUBLISHABLE_KEY?.trim();
   if (qaGateEnabled() && explicitKey?.startsWith('sb_publishable_')) {
-    return { url: qaSupabaseUrl, publishableKey: explicitKey, token };
+    return { url: resourceUrl, publishableKey: explicitKey, token };
   }
   if (!isSupabaseConfigured) return null;
   const config = getSupabaseConfig();
-  return config.url === qaSupabaseUrl ? { ...config, token } : null;
+  return supabaseProjectOrigin(config.url) === resourceUrl ? { ...config, url: resourceUrl, token } : null;
 }
 
 export function qaResourceReaderConfigured() {

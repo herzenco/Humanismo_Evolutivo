@@ -19,3 +19,17 @@ export function getSupabaseConfig() {
     publishableKey: supabasePublishableKey,
   };
 }
+
+const supabaseProjectHost = /^[a-z0-9]+\.supabase\.co$/;
+
+export function supabaseProjectOrigin(value = '') {
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  try {
+    const target = new URL(trimmed);
+    if (target.origin !== trimmed.replace(/\/+$/, '') || target.protocol !== 'https:' || !supabaseProjectHost.test(target.host)) return null;
+    return target.origin;
+  } catch {
+    return null;
+  }
+}

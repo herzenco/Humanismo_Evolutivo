@@ -17,7 +17,6 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { toast } from "sonner";
 import { sanitizeForAnalytics } from '@/lib/validation';
 import { downloadBook } from '@/lib/download-book';
 import { z } from 'zod';
@@ -35,6 +34,7 @@ const Libros = ({ books }: { books: Book[] }) => {
   });
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState('');
 
   useEffect(() => {
     const requestedBook = new URLSearchParams(window.location.search).get('descargar');
@@ -46,6 +46,7 @@ const Libros = ({ books }: { books: Book[] }) => {
 
   const handleDownload = (bookId: string) => {
     setSelectedBook(bookId);
+    setSubmitError('');
     setIsDialogOpen(true);
     (window as any).dataLayer?.push({
       event: 'download_book_click',
@@ -56,6 +57,7 @@ const Libros = ({ books }: { books: Book[] }) => {
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    setSubmitError('');
     if (!fields.validate(e.currentTarget, ['name', 'email'])) return;
     const website = String(new FormData(e.currentTarget).get('website') ?? '');
     setIsSubmitting(true);
@@ -85,14 +87,7 @@ const Libros = ({ books }: { books: Book[] }) => {
 
     } catch (error) {
       console.error('Error submitting form:', error);
-
-      // Handle Zod validation errors specifically
-      if (error instanceof z.ZodError) {
-        const firstError = error.issues[0];
-        toast.error(firstError.message);
-      } else {
-        toast.error(t('download.error'));
-      }
+      setSubmitError(error instanceof z.ZodError ? error.issues[0].message : t('download.error'));
     } finally {
       setIsSubmitting(false);
     }
@@ -117,7 +112,10 @@ const Libros = ({ books }: { books: Book[] }) => {
 
 
       <Dialog open={isDialogOpen} onOpenChange={(open) => {
-          if (!open) fields.clear();
+          if (!open) {
+            fields.clear();
+            setSubmitError('');
+          }
           setIsDialogOpen(open);
         }}>
         <DialogContent className="sm:max-w-md" aria-describedby="download-description">
@@ -198,6 +196,7 @@ const Libros = ({ books }: { books: Book[] }) => {
                   />
                   {fields.feedback('email')}
                 </div>
+                {submitError ? <p role="alert" className="text-sm text-center text-destructive">{submitError}</p> : null}
               </div>
               <DialogFooter>
                 <Button type="button" variant="outline" onClick={() => { fields.clear(); setIsDialogOpen(false); }} disabled={isSubmitting}>

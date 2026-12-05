@@ -19,7 +19,6 @@ import {
 } from '@/components/ui/dialog';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { bookForLanguage } from '@/lib/book-english';
-import { toast } from '@/hooks/use-toast';
 import { downloadBook } from '@/lib/download-book';
 import { z } from 'zod';
 import { BookStructuredData } from '@/components/seo/StructuredData';
@@ -33,6 +32,7 @@ export default function BookDetailPage({ bookId, books }: { bookId: string; book
   });
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState('');
   const { language, t } = useLanguage();
   const en = language === 'en';
   const label = (es: string, english: string) => en ? english : es;
@@ -66,11 +66,13 @@ export default function BookDetailPage({ bookId, books }: { bookId: string; book
       book_title: book?.title,
       location: 'book_detail_page'
     });
+    setSubmitError('');
     setIsDialogOpen(true);
   };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    setSubmitError('');
     if (!fields.validate(e.currentTarget, ['name', 'email'])) return;
     const website = String(new FormData(e.currentTarget).get('website') ?? '');
     setIsSubmitting(true);
@@ -98,24 +100,7 @@ export default function BookDetailPage({ bookId, books }: { bookId: string; book
 
     } catch (err) {
       console.error('Error submitting book download form:', err);
-
-      // Handle Zod validation errors specifically
-      if (err instanceof z.ZodError) {
-        const firstError = err.issues[0];
-        toast({
-          title: language === 'es' ? 'Error de validación' : 'Validation error',
-          description: firstError.message,
-          variant: 'destructive',
-        });
-      } else {
-        toast({
-          title: language === 'es' ? 'No se pudo descargar' : 'Download failed',
-          description: language === 'es'
-            ? 'Hubo un problema al procesar tu solicitud. Por favor intenta nuevamente.'
-            : 'There was a problem processing your request. Please try again.',
-          variant: 'destructive',
-        });
-      }
+      setSubmitError(err instanceof z.ZodError ? err.issues[0].message : t('download.error'));
     } finally {
       setIsSubmitting(false);
     }
@@ -334,7 +319,10 @@ export default function BookDetailPage({ bookId, books }: { bookId: string; book
 
       {/* Download Dialog */}
       <Dialog open={isDialogOpen} onOpenChange={(open) => {
-          if (!open) fields.clear();
+          if (!open) {
+            fields.clear();
+            setSubmitError('');
+          }
           setIsDialogOpen(open);
         }}>
         <DialogContent className="sm:max-w-md">
@@ -408,6 +396,7 @@ export default function BookDetailPage({ bookId, books }: { bookId: string; book
                   />
                   {fields.feedback('email')}
                 </div>
+                {submitError ? <p role="alert" className="text-sm text-center text-destructive">{submitError}</p> : null}
               </div>
               <DialogFooter>
                 <Button type="button" variant="outline" onClick={() => { fields.clear(); setIsDialogOpen(false); }} disabled={isSubmitting}>
