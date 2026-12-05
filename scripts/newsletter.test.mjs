@@ -47,14 +47,29 @@ function tokenForm(token) {
   return form;
 }
 
-test('environment flags reject unset or crossed database targets', () => {
-  const live = 'https://iwtcdjkawcjsxmwhzlot.supabase.co';
+test('application code does not pin a Supabase project ref', () => {
+  const refs = ['iwtcdjkawcjsxmwhzlot', 'qlqkdininewormskpnya', 'nywgzeucqbfgvyjfmvgt'];
+  for (const file of [
+    'src/lib/newsletter.ts', 'src/lib/qa-resources.ts', 'src/lib/supabase/config.ts',
+    'src/data/media.ts', 'next.config.ts', 'src/app/api/book-downloads/route.ts',
+  ]) {
+    const source = readFileSync(new URL('../' + file, import.meta.url), 'utf8');
+    for (const ref of refs) assert.equal(source.includes(ref), false, `${file} still pins ${ref}`);
+  }
+});
+
+test('environment flags accept the configured project and reject an incomplete client', () => {
+  const qaProject = 'https://nywgzeucqbfgvyjfmvgt.supabase.co';
+  const marketingProject = 'https://iwtcdjkawcjsxmwhzlot.supabase.co';
+  const websiteProject = 'https://qlqkdininewormskpnya.supabase.co';
   assert.equal(newsletterConfig({}), null);
-  assert.equal(newsletterConfig({ ...testEnv, NEWSLETTER_SUPABASE_URL: live }), null);
-  assert.equal(newsletterConfig({ ...testEnv, NEWSLETTER_ENVIRONMENT: 'production' }), null);
-  assert.ok(newsletterConfig({ ...testEnv, NEWSLETTER_ENVIRONMENT: 'production', NEWSLETTER_SUPABASE_URL: live }));
-  assert.ok(newsletterConfig(testEnv));
+  assert.equal(newsletterConfig({ ...testEnv, NEWSLETTER_ENVIRONMENT: 'staging' }), null);
+  assert.equal(newsletterConfig({ ...testEnv, NEWSLETTER_SUPABASE_URL: 'http://example.test' }), null);
   assert.equal(newsletterConfig({ ...testEnv, NEWSLETTER_SUPABASE_SECRET_KEY: 'sb_publishable_mock' }), null);
+  assert.equal(newsletterConfig({ ...testEnv, NEWSLETTER_SUPABASE_SECRET_KEY: undefined }), null);
+  assert.deepEqual(newsletterConfig(testEnv), { url: qaProject, key: testEnv.NEWSLETTER_SUPABASE_SECRET_KEY });
+  assert.equal(newsletterConfig({ ...testEnv, NEWSLETTER_SUPABASE_URL: marketingProject })?.url, marketingProject);
+  assert.equal(newsletterConfig({ ...testEnv, NEWSLETTER_ENVIRONMENT: 'production', NEWSLETTER_SUPABASE_URL: websiteProject })?.url, websiteProject);
 });
 
 test('request origin, consent, plus-tagged addresses and SHA-256', () => {

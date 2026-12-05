@@ -54,10 +54,11 @@ QA approval is a human release step. The branch check verifies the promotion pat
 
 ## Revista and Boletín archive in QA
 
-Set `QA_RESOURCE_READER_TOKEN` to the reader credential configured in the
-isolated admin QA database. If the public site uses a different Supabase
-project for its browser client, also set `QA_RESOURCE_SUPABASE_PUBLISHABLE_KEY`
-to the admin QA project's publishable key. The dedicated override is enabled
+Set `QA_RESOURCE_SUPABASE_URL` to the isolated admin QA project and
+`QA_RESOURCE_READER_TOKEN` to the reader credential configured there. If the
+public site uses a different Supabase project for its browser client, also set
+`QA_RESOURCE_SUPABASE_PUBLISHABLE_KEY` to that QA project's publishable key.
+The dedicated override is enabled
 only for a deployment with the QA gate enabled. Revista and Boletín read
 published entries at request time. After release, check the admin-published
 article on the Revista listing and its article page.

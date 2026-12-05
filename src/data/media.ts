@@ -1,3 +1,15 @@
+function storageCover(objectPath: string, fallback: string) {
+  const raw = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
+  if (!raw) return fallback;
+  try {
+    const target = new URL(raw);
+    if (target.protocol !== 'https:' || !/^[a-z0-9]+\.supabase\.co$/.test(target.hostname)) return fallback;
+    return `${target.origin}/storage/v1/object/public/${objectPath.replace(/^\/+/, '')}`;
+  } catch {
+    return fallback;
+  }
+}
+
 export interface PodcastEpisode {
   id: number;
   slug: string;
@@ -336,7 +348,7 @@ export const podcastSeries: PodcastSeries[] = [
     id: 'el-arte-de-ser-empresario',
     titleKey: 'podcast.series.eadse.title',
     descriptionKey: 'podcast.series.eadse.description',
-    coverImage: 'https://qlqkdininewormskpnya.supabase.co/storage/v1/object/public/admin-uploads/el-arte-de-ser-empresario-cover.png',
+    coverImage: storageCover('admin-uploads/el-arte-de-ser-empresario-cover.png', '/design/books/el-arte-de-ser-empresario.webp'),
     episodes: [
       {
         id: 28,
@@ -464,7 +476,7 @@ export const podcastSeries: PodcastSeries[] = [
     id: 'ecologia-y-espiritualidad',
     titleKey: 'podcast.series.eye.title',
     descriptionKey: 'podcast.series.eye.description',
-    coverImage: 'https://qlqkdininewormskpnya.supabase.co/storage/v1/object/public/admin-uploads/ecologia-y-espiritualidad-cover.jpg',
+    coverImage: storageCover('admin-uploads/ecologia-y-espiritualidad-cover.jpg', '/design/books/ecologia-y-espiritualidad.webp'),
     episodes: [
       {
         id: 40,

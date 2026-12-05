@@ -28,6 +28,7 @@ const hooks = registerHooks({
   },
 });
 process.env.QA_RESOURCE_READER_TOKEN = 'a'.repeat(64);
+process.env.QA_RESOURCE_SUPABASE_URL = 'https://nywgzeucqbfgvyjfmvgt.supabase.co';
 process.env.QA_RESOURCE_SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_mock';
 process.env.QA_GATE_ENABLED = 'true';
 const { getMagazineArticles } = await import('../src/lib/qa-resources.ts');
@@ -43,7 +44,7 @@ test('Revista picks up an admin publication after an empty response and respects
   };
   let entries = [];
   t.mock.method(globalThis, 'fetch', (url, input) => {
-    assert.equal(new URL(url).hostname, 'nywgzeucqbfgvyjfmvgt.supabase.co');
+    assert.equal(new URL(url).origin, process.env.QA_RESOURCE_SUPABASE_URL);
     assert.equal(input.cache, 'no-store');
     assert.equal(JSON.parse(input.body).p_kind, 'revista');
     return Promise.resolve(Response.json(entries));
