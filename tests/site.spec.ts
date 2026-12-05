@@ -411,8 +411,24 @@ test('failed download registration never reports success or triggers a file', as
   const dialog = page.getByRole('dialog');
   await dialog.locator('input[type="text"]').fill('Test Reader'); await dialog.locator('input[type="email"]').fill('reader@example.test');
   await dialog.locator('button[type="submit"]').click();
-  await expect(page.getByText('No se pudo descargar', { exact: true })).toBeVisible();
-  await expect(dialog.locator('form')).toBeVisible(); expect(downloads).toBe(0);
+  await expect(dialog.getByRole('alert')).toHaveText('No se pudo descargar el libro. Inténtalo de nuevo.');
+  await expect(dialog.locator('form')).toBeVisible();
+  await expect(dialog.locator('input[type="email"]')).toHaveValue('reader@example.test');
+  await expect(dialog.locator('button[type="submit"]')).toBeEnabled();
+  expect(downloads).toBe(0);
+});
+
+test('a failed catalog download shows a Spanish error and keeps the form open', async ({ page }) => {
+  await page.route('**/api/book-downloads', route => route.fulfill({ status: 503, json: { ok: false } }));
+  await page.goto('/libros?descargar=dejalo-ser');
+  const dialog = page.getByRole('dialog');
+  await dialog.getByRole('textbox', { name: 'Nombre completo' }).fill('Test Reader');
+  await dialog.getByRole('textbox', { name: 'Correo electrónico' }).fill('reader@example.test');
+  await dialog.getByRole('button', { name: 'Descargar Libro', exact: true }).click();
+  await expect(dialog.getByRole('alert')).toHaveText('No se pudo descargar el libro. Inténtalo de nuevo.');
+  await expect(dialog.getByRole('textbox', { name: 'Nombre completo' })).toHaveValue('Test Reader');
+  await expect(dialog.getByRole('textbox', { name: 'Correo electrónico' })).toHaveValue('reader@example.test');
+  await expect(dialog.getByRole('button', { name: 'Descargar Libro', exact: true })).toBeEnabled();
 });
 
 

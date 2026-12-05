@@ -24,7 +24,10 @@ export async function POST(request: Request) {
   const parsed = schema.safeParse(body);
   if (!parsed.success) return reply(400);
   const client = createNewsletterClient();
-  if (!client) return reply(503);
+  if (!client) {
+    console.error('Book download registration unavailable');
+    return reply(503);
+  }
   const book = (await getBooks()).find(book => book.id === parsed.data.bookId && book.downloadAvailable);
   if (!book) return reply(404);
   const ip = request.headers.get('x-vercel-forwarded-for')?.split(',')[0].trim() ?? '';

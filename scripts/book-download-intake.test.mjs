@@ -11,7 +11,7 @@ const hooks = registerHooks({
       return { url: 'data:text/javascript,export const getBooks = async () => [{id:"book",title:"Title from catalog",downloadAvailable:true}]', shortCircuit: true };
     }
     if (specifier === '@/lib/supabase/newsletter') {
-      return { url: 'data:text/javascript,export const createNewsletterClient = () => ({rpc: globalThis.recordDownload})', shortCircuit: true };
+      return { url: 'data:text/javascript,export const createNewsletterClient = () => globalThis.createDownloadClient ? globalThis.createDownloadClient() : ({rpc: globalThis.recordDownload})', shortCircuit: true };
     }
     return nextResolve(specifier, context);
   },
@@ -27,6 +27,21 @@ function submit(overrides = {}) {
     body: JSON.stringify({ name: 'Reader', email: 'Reader@Example.test', bookId: 'book', ...overrides }),
   }));
 }
+
+test('download intake returns 503 when registration is not configured or the database rejects it', async () => {
+  globalThis.createDownloadClient = () => null;
+  try {
+    assert.equal((await submit()).status, 503);
+  } finally {
+    delete globalThis.createDownloadClient;
+  }
+  globalThis.recordDownload = () => ({ data: null, error: { code: '42501' } });
+  try {
+    assert.equal((await submit()).status, 503);
+  } finally {
+    delete globalThis.recordDownload;
+  }
+});
 
 test('download intake validates email and book, ignores honeypots, and honors the database limit', async () => {
   const calls = [];
