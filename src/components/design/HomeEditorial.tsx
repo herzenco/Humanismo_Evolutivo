@@ -13,6 +13,7 @@ import VideoDialog from './VideoDialog';
 import { homeVideos } from '@/config/home-videos';
 import Link from '@/components/LocalizedLink';
 import { PhilosophersVideo, TutorialVideoButton } from "./HomepageVideos";
+import { PhilosopherDisclaimer } from '@/components/design/PhilosopherDisclaimer';
 
 // Ported from the supplied Inicio.html; navigation uses application routes.
 export default function HomeEditorial() {
@@ -202,6 +203,7 @@ export default function HomeEditorial() {
 </div>
 </div>
 </div>
+<PhilosopherDisclaimer language={language} />
 <PhilosophersVideo triggerRef={philosophersVideoTrigger} />
 </section>
 <section id="s2" className="he-1da7f6aa5">
