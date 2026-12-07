@@ -810,6 +810,12 @@ body { font-family:'Source Sans 3',system-ui,sans-serif; background:#FAF7EF; col
 @media(max-width:639px) { .site-mobile-nav .site-mobile-search { display:flex; } }
 
 .editorial #s1 > .home-philosophers-action { flex:0 0 auto; max-width:100%; }
+.philosopher-disclaimer { margin:12px 0 0; max-width:68ch; color:#3E4D43; font-size:14px; line-height:1.55; }
+.philosopher-disclaimer-on-dark { color:#F4F7F2; }
+.editorial #s1 > .philosopher-disclaimer { flex:1 0 100%; width:100%; max-width:100%; margin-top:8px; }
+.question-video .philosopher-disclaimer { margin:16px 0 0; }
+.video-library .philosopher-disclaimer,.questions-directory .philosopher-disclaimer { margin:8px 0 20px; }
+.site-video-dialog .philosopher-disclaimer { margin-top:16px; }
 
 /* Both essay tabs share a responsive reading column and an index. */
 .editorial .vision-reading-layout {
