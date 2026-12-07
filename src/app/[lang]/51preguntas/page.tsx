@@ -5,6 +5,7 @@ import Link from '@/components/LocalizedLink';
 import PageWrapper from '@/components/layout/PageWrapper';
 import QuestionText from '@/components/questions/QuestionText';
 import QuestionStructuredData from '@/components/questions/QuestionStructuredData';
+import { PhilosopherDisclaimer, mentionsPhilosophers } from '@/components/design/PhilosopherDisclaimer';
 import { publishedQuestions, questionPath } from '@/data/questions';
 import { getQuestions } from '@/lib/qa-resources';
 import { pageMetadata } from '@/lib/seo';
@@ -41,6 +42,7 @@ export default async function QuestionsPage({ params }: { params: Promise<{ lang
     <section className="questions-hero"><div className="design-content-width"><Link href="/#s5" className="questions-back">{en ? 'Home / The 51 questions' : 'Inicio / Las 51 preguntas'}</Link><span className="design-eyebrow">{en ? 'ASK · REFLECT · UNDERSTAND' : 'PREGUNTAR · REFLEXIONAR · COMPRENDER'}</span><h1>{en ? <>The <em>51 questions</em></> : <>Las <em>51 preguntas</em></>}</h1><p>{descriptions[lang]}</p><p>{en ? 'These questions are part of ' : 'Estas preguntas se integran en '}<em>Introducción al Pensamiento Filosófico del Humanismo Evolutivo Transpersonal</em>{en ? ', which is in editorial preparation.' : ', en preparación editorial.'}</p></div></section>
     <section className="questions-directory"><div className="design-content-width">
       <div className="design-section-heading"><span className="design-eyebrow">{en ? 'A PATH OF REFLECTION' : 'UN CAMINO DE REFLEXIÓN'}</span><h2>{en ? 'Each question opens a new perspective' : 'Cada pregunta abre una nueva perspectiva'}</h2><p>{en ? 'Expand a question to preview its answer.' : 'Abre una pregunta para leer el comienzo de su respuesta.'}</p></div>
+      {published.some(question => mentionsPhilosophers((question.sections.find(section => section.kind === 'narration') ?? question.sections[0])?.paragraphs.find(paragraph => paragraph.trim()) ?? '')) ? <PhilosopherDisclaimer language={lang} /> : null}
       {published.length > 0 ? <ol className="questions-list" aria-label={en ? 'The 51 questions' : 'Las 51 preguntas'}>{published.map(question => {
         const title = titleFor(question.number, question.title);
         const response = question.sections.find(section => section.kind === 'narration') ?? question.sections[0];

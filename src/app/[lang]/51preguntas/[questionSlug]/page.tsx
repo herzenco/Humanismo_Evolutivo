@@ -6,6 +6,7 @@ import PageWrapper from '@/components/layout/PageWrapper';
 import QuestionStructuredData from '@/components/questions/QuestionStructuredData';
 import QuestionVideoPlayer from '@/components/questions/QuestionVideoPlayer';
 import QuestionText from '@/components/questions/QuestionText';
+import { PhilosopherDisclaimer, mentionsPhilosophers } from '@/components/design/PhilosopherDisclaimer';
 import { questionKeywords, publishedQuestions, questionBySlug, questionPath, questionSlug as canonicalSlug } from '@/data/questions';
 import { getQuestions } from '@/lib/qa-resources';
 import { pageMetadata } from '@/lib/seo';
@@ -53,6 +54,8 @@ export default async function QuestionPage({ params }: Props) {
   const en = lang === 'en';
   const title = titleFor(lang, question.number, question.title, source);
   const narration = question.sections.filter(section => section.kind === 'narration');
+  const narrationText = narration.flatMap(section => section.paragraphs).join('\n');
+  const characterVideo = question.videos?.some(video => video.kind === 'dialogue') ?? false;
   const published = publishedQuestions(source);
   const position = published.findIndex(item => item.number === question.number);
   const previous = published[position - 1];
@@ -64,6 +67,7 @@ export default async function QuestionPage({ params }: Props) {
     <article><header className="questions-hero"><div className="questions-reading-width"><Link href="/51preguntas" className="questions-back"><ArrowLeft size={16} />{en ? 'The 51 questions' : 'Las 51 preguntas'}</Link><span className="design-eyebrow">{en ? `QUESTION ${question.number} OF 51` : `PREGUNTA ${question.number} DE 51`}</span><h1>{title}</h1>{question.author ? <p className="questions-byline">{question.author}</p> : null}</div></header>
       <div className="questions-answer questions-reading-width">
         {question.videos?.length ? <QuestionVideoPlayer key={question.number} title={title} videos={question.videos} language={lang} /> : null}
+        {!characterVideo && mentionsPhilosophers(narrationText) ? <PhilosopherDisclaimer language={lang} /> : null}
         {en ? <p>This reflection is published in the author's Spanish.</p> : null}
         <section id="question-narration" aria-label={en ? 'Narrated version' : 'Versión narrada'}>
           {narration.flatMap(section => section.paragraphs).map((paragraph, index) => <p key={index}><QuestionText>{paragraph}</QuestionText></p>)}
