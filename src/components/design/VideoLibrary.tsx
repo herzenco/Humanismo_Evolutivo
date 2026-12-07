@@ -6,6 +6,7 @@ import { videoLibrary, type LibraryVideo } from '@/data/video-library';
 import { videoPayload, type resourceRow } from '@/lib/qa-resource-contract';
 import type { z } from 'zod';
 import VideoDialog from './VideoDialog';
+import { PhilosopherDisclaimer } from '@/components/design/PhilosopherDisclaimer';
 
 export default function VideoLibrary({ changes, questionVideos }: {
   changes: z.infer<typeof resourceRow>[];
@@ -34,6 +35,7 @@ export default function VideoLibrary({ changes, questionVideos }: {
         ...(data.source.startsWith('youtube:')
           ? { youtubeId: data.source.slice(8) }
           : { src: data.source }),
+        ...(change.slug === 'philosophers' ? { animatedPhilosophers: true } : {}),
       };
       entries.set(video.id, video);
     }
@@ -55,10 +57,11 @@ export default function VideoLibrary({ changes, questionVideos }: {
       <label><span className="sr-only">{es ? 'Categoría de videos' : 'Video category'}</span><select value={category} onChange={event => setCategory(event.target.value)}>{Object.entries(categories).map(([id,label]) => <option key={id} value={id}>{label}</option>)}</select></label>
     </div>
     <p className="video-library-count" role="status">{filtered.length} {filtered.length === 1 ? 'video' : 'videos'} · {es ? 'Biblioteca de videos del sitio' : 'Website video library'}</p>
+    {filtered.some(video => video.animatedPhilosophers) ? <PhilosopherDisclaimer language={language} /> : null}
     <div className="video-gallery">{filtered.map(video => <article className="video-gallery-card" key={video.id}>
       <div className="video-gallery-thumbnail"><img width="640" height="360" src={video.poster} alt="" loading="lazy"/><span><Play size={16} aria-hidden="true"/>{video.duration || (es ? 'Video completo' : 'Full video')}</span></div>
       <div className="video-gallery-copy"><span className="design-eyebrow">{categories[video.category]}</span><h3>{video.title}</h3><p>{video.description}</p>
-        <VideoDialog {...(video.src ? {videoSrc:video.src,poster:video.poster} : {videoId:video.youtubeId!})} title={video.title} aria-label={`${es ? 'Ver video' : 'Watch video'}: ${video.title}`} className="design-button video-library-play"><Play size={18} aria-hidden="true"/>{es ? 'Ver video' : 'Watch video'}</VideoDialog>
+        <VideoDialog {...(video.src ? {videoSrc:video.src,poster:video.poster} : {videoId:video.youtubeId!})} title={video.title} disclaimer={Boolean(video.animatedPhilosophers)} aria-label={`${es ? 'Ver video' : 'Watch video'}: ${video.title}`} className="design-button video-library-play"><Play size={18} aria-hidden="true"/>{es ? 'Ver video' : 'Watch video'}</VideoDialog>
       </div>
     </article>)}</div>
     {!filtered.length ? <p>{es ? 'No se encontraron videos. Prueba con otra búsqueda.' : 'No videos found. Try another search.'}</p> : null}

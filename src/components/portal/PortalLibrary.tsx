@@ -13,6 +13,7 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import type { ResourceArticle } from '@/data/resources';
 import QuestionVideoPlayer from '@/components/questions/QuestionVideoPlayer';
 import QuestionText from '@/components/questions/QuestionText';
+import { PhilosopherDisclaimer, mentionsPhilosophers } from '@/components/design/PhilosopherDisclaimer';
 
 const categories = [
   { id: 'books', title: 'Libros', description: 'Obras y lecturas de Marcos Constandse Madrazo.', icon: BookOpen },
@@ -45,7 +46,7 @@ export default function PortalLibrary({ articles }: { articles: ResourceArticle[
   const kind = params.get('kind');
   const item = params.get('item');
   const [search, setSearch] = useState('');
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const questions = publishedQuestions();
   const match = (text: string) => text.toLocaleLowerCase('es').includes(search.toLocaleLowerCase('es').trim());
   const currentCategory = categories.find(entry => entry.id === category);
@@ -84,7 +85,9 @@ export default function PortalLibrary({ articles }: { articles: ResourceArticle[
     if (category === 'questions') {
       const question = questions.find(question => String(question.number) === item);
       if (!question) return missing;
-      return <article className="portal-reader">{back}<span className="design-eyebrow">PREGUNTA {question.number} DE 51</span><h2>{question.title}</h2>{question.videos?.length ? <QuestionVideoPlayer title={question.title} videos={question.videos} /> : null}<section id="question-narration" aria-label="Versión narrada">{question.sections.filter(section => section.kind === 'narration').flatMap(section => section.paragraphs).map((paragraph, index) => <p key={index}><QuestionText>{paragraph}</QuestionText></p>)}</section></article>;
+      const narrationParagraphs = question.sections.filter(section => section.kind === 'narration').flatMap(section => section.paragraphs);
+      const characterVideo = question.videos?.some(video => video.kind === 'dialogue') ?? false;
+      return <article className="portal-reader">{back}<span className="design-eyebrow">PREGUNTA {question.number} DE 51</span><h2>{question.title}</h2>{question.videos?.length ? <QuestionVideoPlayer title={question.title} videos={question.videos} language={language} /> : null}{!characterVideo && mentionsPhilosophers(narrationParagraphs.join('\n')) ? <PhilosopherDisclaimer language={language} /> : null}<section id="question-narration" aria-label="Versión narrada">{narrationParagraphs.map((paragraph, index) => <p key={index}><QuestionText>{paragraph}</QuestionText></p>)}</section></article>;
     }
     return missing;
   }

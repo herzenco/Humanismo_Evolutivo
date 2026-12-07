@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { FileText, Film } from 'lucide-react';
 import type { QuestionVideo } from '@/data/questions';
 import type { Language } from '@/lib/site';
+import { PhilosopherDisclaimer } from '@/components/design/PhilosopherDisclaimer';
 
 type Props = { title: string; videos: QuestionVideo[]; language?: Language };
 
@@ -34,5 +35,6 @@ export default function QuestionVideoPlayer({ title, videos, language = 'es' }: 
         <a href={video.src}>{en ? 'Open the video' : 'Abrir el video'}</a>
       </video>
     </div>
+    {videos.some(option => option.kind === 'dialogue') ? <PhilosopherDisclaimer language={language} /> : null}
   </section>;
 }

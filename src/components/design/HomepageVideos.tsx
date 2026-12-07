@@ -19,7 +19,7 @@ export function TutorialVideoButton() {
 export function PhilosophersVideo({ triggerRef }: { triggerRef?: Ref<HTMLButtonElement> }) {
   const tx = useTx();
   const { language } = useLanguage();
-  return <VideoDialog triggerRef={triggerRef} {...homeVideoPlayback(homeVideos.philosophers)} title={tx("Introducción al Humanismo Evolutivo")} className="design-button home-philosophers-action">
+  return <VideoDialog triggerRef={triggerRef} {...homeVideoPlayback(homeVideos.philosophers)} title={tx("Introducción al Humanismo Evolutivo")} disclaimer className="design-button home-philosophers-action">
     <PlayCircle size={20} aria-hidden="true" /><span>{language === 'es' ? 'Ver el video de los tres filósofos' : 'Watch the three philosophers video'}</span>
   </VideoDialog>;
 }
