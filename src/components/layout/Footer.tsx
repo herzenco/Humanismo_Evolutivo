@@ -1,5 +1,6 @@
 'use client';
 
+import { PRIVACY_PATH, TERMS_PATH } from '@/config/legal';
 import { EDUCATION_WAITLIST_URL } from '@/lib/site';
 
 import NewsletterForm from './NewsletterForm';
@@ -24,7 +25,7 @@ export default function Footer({ showNewsletter = true }: { showNewsletter?: boo
         <nav aria-label="Obras"><h3>{es ? 'Biblioteca filosófica' : 'Philosophical library'}</h3>{books.map(book => <Link href={`/libros/${book.id}`} key={book.id}>{book.title}</Link>)}</nav>
         <nav aria-label="Comunidad"><h3>{es ? 'Sigamos en contacto' : 'Stay in touch'}</h3><Link href="/contacto">{es ? 'Escríbenos' : 'Contact us'} <ArrowUpRight size={16} /></Link>{<Link href={EDUCATION_WAITLIST_URL}>{es ? 'Portal educativo' : 'Education portal'}</Link>}{<Link href={EDUCATION_WAITLIST_URL}>{es ? 'Únete a la comunidad' : 'Join the community'}</Link>}</nav>
       </div>
-      <div className="site-footer-bottom"><p>© {new Date().getFullYear()} Humanismo Evolutivo. {es ? 'Todos los derechos reservados.' : 'All rights reserved.'}</p><div><Link href="/privacidad">{es ? 'Privacidad' : 'Privacy'}</Link><Link href="/terminos">{es ? 'Términos y condiciones' : 'Terms and conditions'}</Link></div></div>
+      <div className="site-footer-bottom"><p>© {new Date().getFullYear()} Humanismo Evolutivo. {es ? 'Todos los derechos reservados.' : 'All rights reserved.'}</p><div><Link href={PRIVACY_PATH}>{es ? 'Privacidad' : 'Privacy'}</Link><Link href={TERMS_PATH}>{es ? 'Términos y condiciones' : 'Terms and conditions'}</Link></div></div>
     </div>
   </footer>;
 }

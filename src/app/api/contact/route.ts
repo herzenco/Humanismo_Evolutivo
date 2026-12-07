@@ -1,11 +1,11 @@
 import { hasHoneypot } from '@/lib/newsletter';
-import { contactSchema } from '@/lib/contact';
+import { contactSchema, contactSecondaryConsent } from '@/lib/contact';
 import { createClient } from '@/lib/supabase/server';
 import { isSupabaseConfigured } from '@/lib/supabase/config';
 
 const reply = (body: unknown, status = 200) => Response.json(body, { status, headers: { 'Cache-Control': 'private, no-store' } });
 
-async function notify(input: { name: string; email: string; phone?: string; subject: string; message: string }) {
+async function notify(input: { name: string; email: string; phone?: string; subject: string; message: string; secondaryConsent: boolean }) {
   const key = process.env.RESEND_API_KEY;
   const from = process.env.CONTACT_FROM_EMAIL || process.env.PORTAL_INVITATION_FROM;
   const to = 'humanismoevolutivo@gmail.com';
@@ -18,7 +18,7 @@ async function notify(input: { name: string; email: string; phone?: string; subj
       to: [to],
       reply_to: input.email,
       subject: `Contacto: ${input.subject}`,
-      text: `${input.name} <${input.email}>${input.phone ? `\nTeléfono: ${input.phone}` : ''}\n\n${input.message}`,
+      text: `${input.name} <${input.email}>${input.phone ? `\nTeléfono: ${input.phone}` : ''}\nConsentimiento para finalidades secundarias: ${input.secondaryConsent ? 'sí' : 'no'}\n\n${input.message}`,
     }),
     signal: AbortSignal.timeout(10000),
   });
@@ -41,6 +41,7 @@ export async function POST(request: Request) {
   const parsed = contactSchema.safeParse(body);
   if (!parsed.success) return fail(400, 'Revisa los campos del formulario.', 'Check the form fields and try again.');
   const client = await createClient();
+  const secondary = contactSecondaryConsent(parsed.data);
   const { data, error } = await client.rpc('submit_contact_submission', {
     p_name: parsed.data.name,
     p_email: parsed.data.email,
@@ -49,9 +50,10 @@ export async function POST(request: Request) {
     p_message: parsed.data.message,
     p_consent: true,
     p_locale: parsed.data.locale,
+    p_secondary_consent: secondary,
   });
   if (error || !data) return fail(503, 'No pudimos guardar tu mensaje. Intenta más tarde.', 'We could not save your message. Please try again later.');
-  await notify(parsed.data).catch(() => false);
+  await notify({ ...parsed.data, secondaryConsent: secondary }).catch(() => false);
   return reply({ ok: true });
 }
 

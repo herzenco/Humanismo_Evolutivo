@@ -19,6 +19,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { sanitizeForAnalytics } from '@/lib/validation';
 import { downloadBook } from '@/lib/download-book';
+import { SimplifiedNotice } from '@/components/legal/SimplifiedNotice';
 import { z } from 'zod';
 import { bookForLanguage } from '@/lib/book-english';
 
@@ -58,8 +59,10 @@ const Libros = ({ books }: { books: Book[] }) => {
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setSubmitError('');
-    if (!fields.validate(e.currentTarget, ['name', 'email'])) return;
-    const website = String(new FormData(e.currentTarget).get('website') ?? '');
+    const form = e.currentTarget;
+    if (!fields.validate(form, ['name', 'email'])) return;
+    const website = String(new FormData(form).get('website') ?? '');
+    const secondaryConsent = new FormData(form).get('secondaryConsent') === 'on';
     setIsSubmitting(true);
 
     try {
@@ -67,7 +70,7 @@ const Libros = ({ books }: { books: Book[] }) => {
       if (!book?.downloadAvailable) return;
 
       const download = await downloadBook({
-        bookId: book.id, language, ...formData, website,
+        bookId: book.id, language, ...formData, website, secondaryConsent,
         ...(book.managed ? { managed: { url: language === 'en' ? book.pdfUrlEn || book.pdfUrl : book.pdfUrl, title: book.title } } : {}),
       });
       window.dataLayer?.push({
@@ -198,6 +201,7 @@ const Libros = ({ books }: { books: Book[] }) => {
                 </div>
                 {submitError ? <p role="alert" className="text-sm text-center text-destructive">{submitError}</p> : null}
               </div>
+              <SimplifiedNotice />
               <DialogFooter>
                 <Button type="button" variant="outline" onClick={() => { fields.clear(); setIsDialogOpen(false); }} disabled={isSubmitting}>
                   {language === 'es' ? 'Cancelar' : 'Cancel'}

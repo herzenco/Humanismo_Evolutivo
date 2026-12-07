@@ -1,8 +1,11 @@
-import { hashToken, hasHoneypot, newToken, newsletterOrigin, signupSchema } from '@/lib/newsletter';
+import { hashToken, hasHoneypot, newToken, newsletterOrigin, newsletterSecondaryConsent, signupSchema } from '@/lib/newsletter';
 import { sendNewsletterConfirmation } from '@/lib/newsletter-resend';
 import { createNewsletterClient } from '@/lib/supabase/newsletter';
 
-const reply = (status = 200) => Response.json({ ok: status === 200 }, { status, headers: { 'Cache-Control': 'private, no-store' } });
+const reply = (status = 200, body: Record<string, unknown> = {}) => Response.json(
+  { ok: status === 200, ...body },
+  { status, headers: { 'Cache-Control': 'private, no-store' } },
+);
 
 export async function POST(request: Request) {
   const origin = newsletterOrigin(request);
@@ -16,6 +19,8 @@ export async function POST(request: Request) {
 
   const parsed = signupSchema.safeParse(body);
   if (!parsed.success) return reply(400);
+  const consented = newsletterSecondaryConsent(parsed.data);
+  if (!consented) return reply(200, { secondaryConsent: false });
   const client = createNewsletterClient();
   if (!client || !process.env.NEWSLETTER_FROM_EMAIL || !process.env.RESEND_API_KEY) return reply(503);
   const { email, name, locale, question } = parsed.data;
@@ -24,7 +29,7 @@ export async function POST(request: Request) {
   const baja = newToken();
   const { data, error } = await client.rpc('signup_newsletter_from_source', {
     p_source: question === undefined ? 'boletin' : `pregunta-${question}`,
-    p_email: email, p_name: name ?? '', p_locale: locale, p_consent: true,
+    p_email: email, p_name: name ?? '', p_locale: locale, p_consent: true, p_secondary_consent: true,
     p_ip_hash: hashToken(ip.split(',')[0].trim()),
     p_confirm_hash: hashToken(confirm), p_unsubscribe_hash: hashToken(baja),
   });
