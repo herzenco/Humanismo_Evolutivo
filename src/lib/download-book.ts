@@ -1,8 +1,8 @@
 import { bookDownloadSchema } from '@/lib/validation';
 import { getBookDownload } from '@/lib/book-downloads';
 import type { Language } from '@/lib/site';
-export async function downloadBook({ bookId, language, name, email, website, managed }: {
-  bookId: string; language: Language; name: string; email: string; website?: string; managed?: { url: string; title: string };
+export async function downloadBook({ bookId, language, name, email, website, secondaryConsent, managed }: {
+  bookId: string; language: Language; name: string; email: string; website?: string; secondaryConsent?: boolean; managed?: { url: string; title: string };
 }) {
   const download = managed ? { ...managed, language } : getBookDownload(bookId, language);
   const data = bookDownloadSchema.parse({ name: name.trim(), email: email.trim(), book_downloaded: download.title });
@@ -14,7 +14,10 @@ export async function downloadBook({ bookId, language, name, email, website, man
   const registration = await fetch('/api/book-downloads', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ name: data.name, email: data.email, bookId, website }),
+    body: JSON.stringify({
+      name: data.name, email: data.email, bookId, website,
+      ...(secondaryConsent === true ? { secondaryConsent: true } : {}),
+    }),
   });
   if (!registration.ok) throw new Error('Book download registration failed');
   const objectUrl = URL.createObjectURL(blob);

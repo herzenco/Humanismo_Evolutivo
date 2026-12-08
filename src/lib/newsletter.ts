@@ -1,6 +1,7 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { z } from 'zod';
 import { supabaseProjectOrigin } from './supabase/config.ts';
+import { secondaryConsent } from './secondary-consent.ts';
 
 const origins = new Set(['https://humanismoevolutivo.com', 'https://qa.humanismoevolutivo.com']);
 
@@ -15,9 +16,13 @@ export const signupSchema = z.object({
   email: z.string().trim().max(254).email().transform(email => email.toLowerCase()),
   name: z.string().trim().max(120).optional(),
   locale: z.enum(['es', 'en']).default('es'),
-  consent: z.literal(true),
+  secondaryConsent: z.boolean().optional(),
   question: z.number().int().min(35).max(51).optional(),
 }).refine(value => value.question === undefined || Boolean(value.name), { path: ['name'] });
+
+export function newsletterSecondaryConsent(input: { secondaryConsent?: boolean }) {
+  return secondaryConsent(input.secondaryConsent);
+}
 
 export function newsletterOrigin(request: Request) {
   const host = request.headers.get('host');

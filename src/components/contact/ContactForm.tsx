@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import Link from '@/components/LocalizedLink';
+import { SimplifiedNotice } from '@/components/legal/SimplifiedNotice';
 import { useSpanishFieldValidation } from '@/hooks/useSpanishFieldValidation';
 import { useLanguage } from '@/contexts/LanguageContext';
 
@@ -42,6 +42,7 @@ export default function ContactForm() {
           subject: data.get('subject'),
           message: data.get('message'),
           consent: data.get('consent') === 'on',
+          secondaryConsent: data.get('secondaryConsent') === 'on',
           locale: en ? 'en' : 'es',
         }),
       });
@@ -68,7 +69,7 @@ export default function ContactForm() {
     <label>{label.message}<textarea name="message" {...fields.attributes('message')} aria-label={label.message} required maxLength={5000} rows={6} />{fields.feedback('message')}</label>
     <label className="portal-review-confirm"><input name="consent" {...fields.attributes('consent')} aria-label={label.consent} type="checkbox" required /><span>{label.consent}</span></label>
     {fields.feedback('consent')}
-    <p>{en ? 'We use the information in this form to respond to your message.' : 'Usamos los datos de este formulario para responder a tu mensaje.'} <Link className="underline" href="/privacidad">{en ? 'Privacy notice' : 'Aviso de privacidad'}</Link></p>
+    <SimplifiedNotice />
     <button className="design-button" type="submit" disabled={status === 'sending'}>{status === 'sending' ? label.sending : label.send}</button>
     {status === 'sent' ? <p role="status">{label.sent}</p> : null}
     {error ? <p role="alert">{error}</p> : null}

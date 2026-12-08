@@ -68,4 +68,27 @@ test('contact validates, saves and notifies without Turnstile', async (t) => {
   const message = JSON.parse(options.body);
   assert.equal(message.from, 'sender@example.test');
   assert.equal(message.reply_to, 'visitor@example.test');
+  assert.match(message.text, /Consentimiento para finalidades secundarias: no/);
+  for (const write of writes) assert.equal(write[1].p_secondary_consent, false);
+});
+
+test('contact stores secondary consent only for boolean true', async () => {
+  writes.length = 0;
+  for (const setting of ['RESEND_API_KEY', 'PORTAL_INVITATION_FROM', 'CONTACT_FROM_EMAIL']) {
+    delete process.env[setting];
+  }
+  globalThis.recordContactWrite = (...args) => {
+    writes.push(args);
+    return { data: 'synthetic-id', error: null };
+  };
+  const missing = await submit();
+  assert.equal(missing.status, 200);
+  const explicitFalse = await submit({ secondaryConsent: false });
+  assert.equal(explicitFalse.status, 200);
+  const text = await submit({ secondaryConsent: 'true' });
+  assert.equal(text.status, 400);
+  const accepted = await submit({ secondaryConsent: true });
+  assert.equal(accepted.status, 200);
+  assert.deepEqual(writes.map(([, args]) => args.p_secondary_consent), [false, false, true]);
+  assert.ok(writes.every(([, args]) => args.p_consent === true));
 });
