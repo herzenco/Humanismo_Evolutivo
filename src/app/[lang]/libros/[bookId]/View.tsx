@@ -20,6 +20,7 @@ import {
 import { useLanguage } from '@/contexts/LanguageContext';
 import { bookForLanguage } from '@/lib/book-english';
 import { downloadBook } from '@/lib/download-book';
+import { SimplifiedNotice } from '@/components/legal/SimplifiedNotice';
 import { z } from 'zod';
 import { BookStructuredData } from '@/components/seo/StructuredData';
 
@@ -74,12 +75,14 @@ export default function BookDetailPage({ bookId, books }: { bookId: string; book
     e.preventDefault();
     setSubmitError('');
     if (!fields.validate(e.currentTarget, ['name', 'email'])) return;
-    const website = String(new FormData(e.currentTarget).get('website') ?? '');
+    const formDataEntries = new FormData(e.currentTarget);
+    const website = String(formDataEntries.get('website') ?? '');
+    const secondaryConsent = formDataEntries.get('secondaryConsent') === 'on';
     setIsSubmitting(true);
 
     try {
       const download = await downloadBook({
-        bookId: book.id, language, ...formData, website,
+        bookId: book.id, language, ...formData, website, secondaryConsent,
         ...(book.managed ? { managed: { url: en ? book.pdfUrlEn || book.pdfUrl : book.pdfUrl, title: book.title } } : {}),
       });
       // eslint-disable-next-line react-hooks/immutability -- GTM owns this browser-global queue.
@@ -362,7 +365,6 @@ export default function BookDetailPage({ bookId, books }: { bookId: string; book
           {!isSubmitted && (
             <form noValidate onSubmit={handleSubmit}>
                 <div hidden aria-hidden="true"><input name="website" tabIndex={-1} autoComplete="off" /></div>
-              <p className="mb-4 text-sm">{label('El formulario solicita tu nombre y correo electrónico. Consulta el', 'This form asks for your name and email. Read the')} <Link href="/privacidad" className="underline">{label('aviso de privacidad', 'privacy notice')}</Link>.</p>
               <div className="grid gap-4 py-4">
                 <div className="grid gap-2">
                   <label htmlFor="name" className="text-sm font-medium">
@@ -398,6 +400,7 @@ export default function BookDetailPage({ bookId, books }: { bookId: string; book
                 </div>
                 {submitError ? <p role="alert" className="text-sm text-center text-destructive">{submitError}</p> : null}
               </div>
+              <SimplifiedNotice />
               <DialogFooter>
                 <Button type="button" variant="outline" onClick={() => { fields.clear(); setIsDialogOpen(false); }} disabled={isSubmitting}>
                   {language === 'es' ? 'Cancelar' : 'Cancel'}

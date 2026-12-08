@@ -19,6 +19,7 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/hooks/use-toast';
 import { downloadBook } from '@/lib/download-book';
+import { SimplifiedNotice } from '@/components/legal/SimplifiedNotice';
 import { z } from 'zod';
 
 const DownloadSection = () => {
@@ -69,12 +70,13 @@ const DownloadSection = () => {
     setIsDialogOpen(true);
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (isSubmitting || !selectedBook) return;
+    const secondaryConsent = new FormData(e.currentTarget).get('secondaryConsent') === 'on';
     setIsSubmitting(true);
     try {
-      const download = await downloadBook({ bookId: selectedBook, language, ...formData });
+      const download = await downloadBook({ bookId: selectedBook, language, ...formData, secondaryConsent });
       window.dataLayer?.push({ event: 'download_book_submit', book_id: selectedBook, book_title: download.title });
       setIsSubmitted(true);
     } catch (error) {
@@ -199,6 +201,7 @@ const DownloadSection = () => {
                   />
                 </div>
               </div>
+              <SimplifiedNotice />
               <DialogFooter>
                 <Button type="button" variant="outline" onClick={() => setIsDialogOpen(false)} disabled={isSubmitting}>
                   {t('download.form.cancel')}

@@ -56,10 +56,15 @@ const nextConfig: NextConfig = {
       destination: `https://educacion.humanismoevolutivo.com/${source.includes('portal') ? 'portal' : 'auth'}/:path*`,
       permanent: false,
     })) : [];
-    return [{ source: '/preguntas', destination: '/51preguntas', permanent: true }, { source: '/es/preguntas', destination: '/51preguntas', permanent: true }, { source: '/en/preguntas', destination: '/en/51preguntas', permanent: true }, ...education, ...admin, ...spanish];
+    const privacy = ['/privacidad', '/es/privacidad', '/en/privacidad'].map(source => ({
+      source,
+      destination: '/aviso-de-privacidad',
+      permanent: true,
+    }));
+    return [...privacy, { source: '/preguntas', destination: '/51preguntas', permanent: true }, { source: '/es/preguntas', destination: '/51preguntas', permanent: true }, { source: '/en/preguntas', destination: '/en/51preguntas', permanent: true }, ...education, ...admin, ...spanish];
   },
   async rewrites() {
-    const pages = ['autor', 'libros', 'clases', 'jardines', 'videos', 'podcasts', 'medios', 'eventos', 'contacto', 'vision', 'privacidad', 'terminos', 'buscar', 'chatbot', 'admin', 'video', '51preguntas'];
+    const pages = ['autor', 'libros', 'clases', 'jardines', 'videos', 'podcasts', 'medios', 'eventos', 'contacto', 'vision', 'aviso-de-privacidad', 'terminos', 'buscar', 'chatbot', 'admin', 'video', '51preguntas'];
     return {
       beforeFiles: [
         { source: '/', destination: '/es' },

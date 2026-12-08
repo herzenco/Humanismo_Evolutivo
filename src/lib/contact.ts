@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { secondaryConsent } from './secondary-consent.ts';
 
 export const contactSchema = z.object({
   name: z.string().trim().min(1).max(120),
@@ -7,7 +8,12 @@ export const contactSchema = z.object({
   subject: z.string().trim().min(1).max(160),
   message: z.string().trim().min(1).max(5000),
   consent: z.literal(true),
+  secondaryConsent: z.boolean().optional(),
   locale: z.enum(['es', 'en']),
 });
 
 export type ContactInput = z.infer<typeof contactSchema>;
+
+export function contactSecondaryConsent(input: { secondaryConsent?: boolean }) {
+  return secondaryConsent(input.secondaryConsent);
+}

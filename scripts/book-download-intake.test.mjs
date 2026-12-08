@@ -7,6 +7,9 @@ const hooks = registerHooks({
     if (specifier === '@/lib/newsletter') {
       return nextResolve('../src/lib/newsletter.ts', { ...context, parentURL: import.meta.url });
     }
+    if (specifier === '@/lib/secondary-consent') {
+      return nextResolve('../src/lib/secondary-consent.ts', { ...context, parentURL: import.meta.url });
+    }
     if (specifier === '@/lib/qa-resources') {
       return { url: 'data:text/javascript,export const getBooks = async () => [{id:"book",title:"Title from catalog",downloadAvailable:true}]', shortCircuit: true };
     }
@@ -57,8 +60,18 @@ test('download intake validates email and book, ignores honeypots, and honors th
     assert.equal((await submit({ bookTitle: 'Untrusted title' })).status, 200);
     assert.equal(calls[0].rpc, 'record_book_download_contact');
     assert.equal(calls[0].args.p_email, 'reader@example.test');
-    assert.equal(calls[0].args.p_book_title, 'Title from catalog');
-    assert.equal((await submit()).status, 429);
+  assert.equal(calls[0].args.p_book_title, 'Title from catalog');
+  assert.equal(calls[0].args.p_secondary_consent, false);
+  assert.equal((await submit()).status, 429);
+  assert.equal((await submit({ secondaryConsent: false })).status, 429);
+  calls.length = 0;
+  globalThis.recordDownload = (rpc, args) => {
+    calls.push({ rpc, args });
+    return { data: true, error: null };
+  };
+  assert.equal((await submit({ secondaryConsent: true, email: 'Other@Example.test' })).status, 200);
+  assert.equal(calls.at(-1).args.p_secondary_consent, true);
+  assert.equal(calls.at(-1).args.p_email, 'other@example.test');
   } finally {
     delete globalThis.recordDownload;
   }

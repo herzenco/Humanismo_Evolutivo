@@ -190,7 +190,7 @@ export type Database = {
         Returns: Json
       }
       submit_contact_submission: {
-        Args: { p_name: string; p_email: string; p_phone: string; p_subject: string; p_message: string; p_consent: boolean; p_locale: string }
+        Args: { p_name: string; p_email: string; p_phone: string; p_subject: string; p_message: string; p_consent: boolean; p_locale: string; p_secondary_consent: boolean }
         Returns: string
       }
       list_contact_submissions: {

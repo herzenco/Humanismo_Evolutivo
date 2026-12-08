@@ -78,11 +78,12 @@ test('request origin, consent, plus-tagged addresses and SHA-256', () => {
   const local = 'http://localhost:3000/api/boletin';
   assert.equal(newsletterOrigin(new Request(local, { headers: { host: 'qa.humanismoevolutivo.com', origin: qa } })), qa);
   assert.equal(newsletterOrigin(new Request(local, { headers: { host: 'other.example.test', origin: qa } })), null);
-  assert.equal(signupSchema.safeParse({ email: email1, consent: false }).success, false);
-  assert.equal(signupSchema.safeParse({ email: email1, consent: true, question: 34, name: 'Test' }).success, false);
-  assert.equal(signupSchema.safeParse({ email: email1, consent: true, question: 35 }).success, false);
-  assert.equal(signupSchema.safeParse({ email: email1, consent: true, question: 51, name: 'Test' }).success, true);
-  const validate = email => signupSchema.parse({ email, consent: true }).email;
+  assert.equal(signupSchema.safeParse({ email: email1, secondaryConsent: false }).success, true);
+  assert.equal(signupSchema.safeParse({ email: email1, consent: true }).success, true);
+  assert.equal(signupSchema.safeParse({ email: email1, secondaryConsent: true, question: 34, name: 'Test' }).success, false);
+  assert.equal(signupSchema.safeParse({ email: email1, secondaryConsent: true, question: 35 }).success, false);
+  assert.equal(signupSchema.safeParse({ email: email1, secondaryConsent: true, question: 51, name: 'Test' }).success, true);
+  const validate = email => signupSchema.parse({ email, secondaryConsent: true }).email;
   assert.equal(validate(email1.toUpperCase()), email1);
   assert.equal(validate(email2), email2);
   const token = newToken();
@@ -152,13 +153,20 @@ test('mocked intake retries failed delivery and supports confirmation and unsubs
   assert.equal((await signup({ website: 'bot' }, 'https://preview.example.invalid')).status, 403);
   assert.deepEqual(await (await signup({ website: 'bot' })).json(), { ok: true });
   assert.equal(requests.length, 0);
-  assert.equal((await signup({ email: email1, consent: true })).status, 503);
+  for (const body of [{ email: email1 }, { email: email1, secondaryConsent: false }, { email: email1, consent: true }]) {
+    const declined = await signup(body);
+    assert.equal(declined.status, 200);
+    assert.deepEqual(await declined.json(), { ok: true, secondaryConsent: false });
+  }
+  assert.equal((await signup({ email: email1, secondaryConsent: 'yes' })).status, 400);
+  assert.equal(requests.length, 0);
+  assert.equal((await signup({ email: email1, secondaryConsent: true })).status, 503);
   assert.equal(rows.get(email1).sent, false);
   failDelivery = false;
-  assert.deepEqual(await (await signup({ email: email1, consent: true })).json(), { ok: true });
-  assert.deepEqual(await (await signup({ email: email1, consent: true })).json(), { ok: true });
-  assert.deepEqual(await (await signup({ email: email2, consent: true, name: 'Test', question: 35 })).json(), { ok: true });
-  assert.ok(requests.some(request => request.args.p_email === email2 && request.args.p_source === 'pregunta-35'));
+  assert.deepEqual(await (await signup({ email: email1, secondaryConsent: true })).json(), { ok: true });
+  assert.deepEqual(await (await signup({ email: email1, secondaryConsent: true })).json(), { ok: true });
+  assert.deepEqual(await (await signup({ email: email2, secondaryConsent: true, name: 'Test', question: 35 })).json(), { ok: true });
+  assert.ok(requests.some(request => request.args.p_email === email2 && request.args.p_source === 'pregunta-35' && request.args.p_secondary_consent === true && request.args.p_consent === true));
   assert.ok(requests.some(request => request.args.p_email === email1 && request.args.p_source === 'boletin'));
   assert.ok(requests.some(request => request.args.to?.includes(email2) && request.args.text.includes('pregunta 35')));
 

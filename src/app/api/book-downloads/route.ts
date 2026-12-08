@@ -1,12 +1,14 @@
 import { z } from 'zod';
 import { getBooks } from '@/lib/qa-resources';
 import { hashToken, hasHoneypot, newsletterOrigin } from '@/lib/newsletter';
+import { secondaryConsent } from '@/lib/secondary-consent';
 import { createNewsletterClient } from '@/lib/supabase/newsletter';
 
 const schema = z.object({
   name: z.string().trim().min(1).max(100),
   email: z.string().trim().max(254).pipe(z.email()).transform(email => email.toLowerCase()),
   bookId: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(120),
+  secondaryConsent: z.boolean().optional(),
 });
 const reply = (status: number) => Response.json({ ok: status === 200 }, {
   status, headers: { 'Cache-Control': 'private, no-store' },
@@ -34,6 +36,7 @@ export async function POST(request: Request) {
   const { data, error } = await client.rpc('record_book_download_contact', {
     p_email: parsed.data.email, p_name: parsed.data.name, p_book_id: book.id, p_book_title: book.title,
     p_ip_hash: hashToken(ip),
+    p_secondary_consent: secondaryConsent(parsed.data.secondaryConsent),
   });
   if (error) {
     console.error('Book download registration failed', { code: error.code });
