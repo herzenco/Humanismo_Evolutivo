@@ -176,7 +176,7 @@ export default function HomeEditorial() {
 </div>
 <div className="he-400621ff7 he-grid">
 <div className="he-a1beba773">
-<img width="165" height="165" src="/design/e9d8b6dd9b5bae33ad53213e7108d372.jpg" alt={tx("Ilustración de Sócrates")} loading="lazy" className="he-77cc1379b he-sized" />
+<img width="165" height="165" src="/design/e328f548b774f58907e42fe156bd5276.jpg" alt={tx("Ilustración de Sócrates")} loading="lazy" className="he-77cc1379b he-sized" />
 <div className="he-5836052f4">
 {tx("Sócrates")}
 </div>
@@ -194,7 +194,7 @@ export default function HomeEditorial() {
 </div>
 </div>
 <div className="he-a1beba773">
-<img width="165" height="165" src="/design/e328f548b774f58907e42fe156bd5276.jpg" alt={tx("Ilustración de Aristóteles")} loading="lazy" className="he-77cc1379b he-sized" />
+<img width="165" height="165" src="/design/e9d8b6dd9b5bae33ad53213e7108d372.jpg" alt={tx("Ilustración de Aristóteles")} loading="lazy" className="he-77cc1379b he-sized" />
 <div className="he-5836052f4">
 {tx("Aristóteles")}
 </div>
