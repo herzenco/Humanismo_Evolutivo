@@ -4,6 +4,15 @@ import test from 'node:test';
 
 const hooks = registerHooks({
   resolve(specifier, context, nextResolve) {
+    if (specifier === 'next/server') {
+      return { url: 'data:text/javascript,export const after = callback => globalThis.bookMailEffects?.push(callback)', shortCircuit: true };
+    }
+    if (specifier === '@/lib/qa-book-mail') {
+      return { url: 'data:text/javascript,export const queueQaBookMail = (...args) => globalThis.queuedBookMail?.push(args)', shortCircuit: true };
+    }
+    if (specifier === '@/lib/qa-book-mail-policy') {
+      return nextResolve('../src/lib/qa-book-mail-policy.ts', { ...context, parentURL: import.meta.url });
+    }
     if (specifier === '@/lib/newsletter') {
       return nextResolve('../src/lib/newsletter.ts', { ...context, parentURL: import.meta.url });
     }
@@ -73,6 +82,24 @@ test('download intake validates email and book, ignores honeypots, and honors th
   assert.equal(calls.at(-1).args.p_secondary_consent, true);
   assert.equal(calls.at(-1).args.p_email, 'other@example.test');
   } finally {
+    delete globalThis.recordDownload;
+  }
+});
+
+test('a successful QA download queues the trusted book title and the explicit consent choice', async () => {
+  globalThis.bookMailEffects = [];
+  globalThis.queuedBookMail = [];
+  globalThis.recordDownload = () => ({ data: true, error: null });
+  try {
+    assert.equal((await submit({ bookTitle: 'Untrusted title', secondaryConsent: true })).status, 200);
+    assert.equal(globalThis.bookMailEffects.length, 1);
+    await globalThis.bookMailEffects[0]();
+    assert.deepEqual(globalThis.queuedBookMail, [[
+      'reader@example.test', { id: 'book', title: 'Title from catalog', downloadAvailable: true }, true,
+    ]]);
+  } finally {
+    delete globalThis.bookMailEffects;
+    delete globalThis.queuedBookMail;
     delete globalThis.recordDownload;
   }
 });

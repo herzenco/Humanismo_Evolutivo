@@ -80,6 +80,10 @@ export async function proxy(request: NextRequest) {
   if (new URL(qaRequestOrigin(request)).hostname === 'qa.humanismoevolutivo.com' && !qaGateEnabled()) {
     return privateQaResponse(new NextResponse('El acceso de QA no está configurado. Contacta al administrador.', { status: 503 }))
   }
+  // These QA endpoints validate their own bearer credential or single-recipient signature.
+  if (qaGateEnabled() && ['/api/qa/amigos-baja', '/api/qa/amigos-invitaciones'].includes(request.nextUrl.pathname)) {
+    return privateQaResponse(NextResponse.next({ request }));
+  }
   const blocked = qaGateResponse(request)
   if (blocked) return blocked
 
