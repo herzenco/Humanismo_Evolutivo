@@ -21,8 +21,8 @@ hooks.deregister();
 const email = 'test-reader@example.test';
 const env = {
   VERCEL_PROJECT_ID: 'prj_54xZriv1qBcJTuNqy8nLoSSB04u1', VERCEL_GIT_COMMIT_REF: 'qa',
-  NEWSLETTER_ENVIRONMENT: 'qa', QA_MAIL_SUPABASE_REF: 'abcdefghijklmnopqrst',
-  NEWSLETTER_SUPABASE_URL: 'https://abcdefghijklmnopqrst.supabase.co',
+  NEWSLETTER_ENVIRONMENT: 'qa', QA_MAIL_SUPABASE_REF: 'nywgzeucqbfgvyjfmvgt',
+  NEWSLETTER_SUPABASE_URL: 'https://nywgzeucqbfgvyjfmvgt.supabase.co',
   QA_MAIL_RECIPIENTS: email,
 };
 
@@ -32,6 +32,7 @@ test('QA mail requires the dedicated QA project, branch, subscriber database and
   assert.equal(qaBookMailEnvironment({ ...env, VERCEL_GIT_COMMIT_REF: 'dev' }), false);
   assert.equal(qaBookMailEnvironment({ ...env, NEWSLETTER_ENVIRONMENT: 'production' }), false);
   assert.equal(qaBookMailEnvironment({ ...env, NEWSLETTER_SUPABASE_URL: 'https://zyxwvutsrqponmlkjihg.supabase.co' }), false);
+  assert.equal(qaBookMailEnvironment({ ...env, QA_MAIL_SUPABASE_REF: 'zyxwvutsrqponmlkjihg', NEWSLETTER_SUPABASE_URL: 'https://zyxwvutsrqponmlkjihg.supabase.co' }), false);
   assert.equal(qaBookMailRecipient(email, env), true);
   assert.equal(qaBookMailRecipient('unapproved@example.test', env), false);
 });
