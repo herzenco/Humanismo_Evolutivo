@@ -1,11 +1,14 @@
 import 'server-only';
 
-export async function resendRequest(path: string, method: string, body?: object) {
+export async function resendRequest(path: string, method: string, body?: object, idempotencyKey?: string) {
   const key = process.env.RESEND_API_KEY;
   if (!key) return null;
   return fetch('https://api.resend.com' + path, {
     method,
-    headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+    headers: {
+      Authorization: `Bearer ${key}`, 'Content-Type': 'application/json',
+      ...(idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : {}),
+    },
     body: body && JSON.stringify(body),
     signal: AbortSignal.timeout(5000),
   }).catch(() => null);
