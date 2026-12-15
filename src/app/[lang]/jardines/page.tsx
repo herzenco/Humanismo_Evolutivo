@@ -26,6 +26,7 @@ const copy = {
     parkOverview: 'Parque Cancún es un espacio público de acceso gratuito dentro del Área de Protección de Flora y Fauna Manglares de Nichupté. Sus senderos, jardines temáticos y espacios deportivos acercan a la comunidad a la naturaleza, la cultura y la educación ambiental.',
     parkHistory: 'El terreno se usó primero para extraer materiales de construcción y después como basurero municipal. En 2014, el Patronato Parque Cancún y la CONANP acordaron recuperar el sitio y dedicar la mayor parte del terreno a la conservación. El parque abrió oficialmente en abril de 2023.',
     parkHistoryLink: 'Historia de Parque Cancún',
+    parkVisitButton: 'Visita el parque',
     parkVisitLink: 'Información para tu visita',
   },
   en: {
@@ -38,6 +39,7 @@ const copy = {
     parkOverview: 'Parque Cancún is a public park with free admission inside the Manglares de Nichupté Flora and Fauna Protection Area. Its trails, themed gardens, and sports facilities give the community space to enjoy nature, culture, and environmental education.',
     parkHistory: 'The land was first used to extract construction material and later served as the municipal dump. In 2014, the Parque Cancún board and Mexico’s National Commission of Protected Natural Areas agreed to restore the site and set aside most of the land for conservation. The park officially opened in April 2023.',
     parkHistoryLink: 'History of Parque Cancún',
+    parkVisitButton: 'Visit the park',
     parkVisitLink: 'Visitor information',
   },
 };
@@ -169,6 +171,11 @@ export default async function GardensPage({ params }: Props) {
       <div className={styles.parkStory}>
         <p>{text.parkOverview}</p>
         <p>{text.parkHistory}</p>
+      </div>
+      <div className="design-actions">
+        <a className="design-button" href="https://www.parquecancun.org/visita/">
+          {text.parkVisitButton}<ArrowUpRight size={17} aria-hidden="true" />
+        </a>
       </div>
       <div className={styles.parkLinks}>
         <a className="design-text-link" href="https://www.parquecancun.org/nosotros/">{text.parkHistoryLink}<ArrowUpRight size={17} aria-hidden="true" /></a>
