@@ -6,7 +6,6 @@ function Inlines({ parts }: { parts: Inline[] }) {
     if (typeof part === 'string') return part;
     if ('strong' in part) return <strong key={index}>{part.strong}</strong>;
     if ('em' in part) return <em key={index}>{part.em}</em>;
-    if ('marker' in part) return <strong key={index} className="legal-marker">{part.marker}</strong>;
     return <Link key={index} href={part.href}>{part.link}</Link>;
   });
 }
