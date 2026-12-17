@@ -54,12 +54,9 @@ test('legal pages publish the confirmed data and retain the supplied Spanish wor
     'Curso o actividad en la que participa',
   ];
   assert.ok(integral.includes(professionalOrAcademicData.join('\n')));
-  assert.ok(integral.includes('La Fundación no recaba datos personales sensibles, como los relativos a salud, creencias religiosas, filosóficas o morales.'));
-  assert.doesNotMatch(integral, /^Datos sensibles$/m);
   assert.match(simplified, /AVISO DE PRIVACIDAD SIMPLIFICADO/);
   assert.match(simplified, /Última actualización: 30 de noviembre del 2026\./);
   assert.match(simplified, /Aviso de Privacidad Integral/);
-  assert.doesNotMatch(simplified, /datos sensibles como/);
   assert.match(terms, /Última actualización: noviembre de 2026/);
   assert.match(terms, /propiedad de Humanismo Evolutivo, A\.C\./);
   assert.match(terms, /pleno y expreso consentimiento/);
@@ -67,6 +64,31 @@ test('legal pages publish the confirmed data and retain the supplied Spanish wor
   assert.match(terms, /www\.humanismoevolutivo\.com/);
   assert.doesNotMatch(terms, /noviembre de 2025/);
   assert.doesNotMatch(terms, /acepta plenamente estos términos/);
+});
+
+test('both privacy notices leave sensitive-data wording pending confirmation', () => {
+  for (const notice of [integralNotice(), simplifiedNotice()]) {
+    const text = visibleText(notice);
+    assert.match(text, /Datos personales sensibles\. Pendiente de confirmar si se recaban y, en su caso, cuáles\./);
+    assert.doesNotMatch(text, /no recaba datos personales sensibles|Existe la posibilidad de recabar/i);
+  }
+});
+
+test('ARCO and revocation references match the published headings and confirmed channels', () => {
+  const notice = integralNotice();
+  const text = visibleText(notice);
+  assert.match(text, /conforme a la sección V, «Ejercicio de derechos ARCO», y su apartado «Para revocación de su consentimiento»/);
+  assert.match(text, /^V\. Ejercicio de derechos ARCO\.$/m);
+  assert.match(text, /^Para revocación de su consentimiento\.$/m);
+  assert.match(text, /presentándola en el domicilio indicado en la sección I, «Responsable»/);
+  assert.match(text, /^I\. Responsable\.$/m);
+  assert.doesNotMatch(text, /numerales VIII y IX/);
+  const arco = notice.blocks.find(block => block.type === 'p' && block.parts.some(part =>
+    typeof part === 'string' && part.includes('ejercer sus derechos ARCO')));
+  assert.ok(arco);
+  assert.deepEqual(arco.parts.find(part => typeof part === 'object' && 'href' in part), {
+    link: 'humanismoevolutivo@gmail.com', href: 'mailto:humanismoevolutivo@gmail.com',
+  });
 });
 
 test('the integral notice publishes the supplied third-party and cookies passages', () => {

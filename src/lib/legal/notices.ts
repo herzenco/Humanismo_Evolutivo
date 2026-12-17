@@ -47,6 +47,9 @@ export function visibleText(document: LegalDocument) {
 const responsibleSentence =
   `${legalDetails.name}, con domicilio para oír y recibir todo tipo de notificaciones el ubicado en: ${legalDetails.notificationAddress} y con número de RFC ${legalDetails.rfc}, es responsable del uso y protección de datos personales.`;
 
+const arcoEmail = 'humanismoevolutivo@gmail.com';
+const sensitiveDataPending = 'Datos personales sensibles. Pendiente de confirmar si se recaban y, en su caso, cuáles.';
+
 export const secondaryPurposeConsentWording =
   'Finalidades secundarias que requieren su consentimiento: Gestionar la comunicación y participación en programas, eventos y actividades de la Fundación; brindar información sobre proyectos, publicaciones y campañas sociales, educativas o culturales; mercadotecnia, publicidad o prospección comercial y en específico; Invitarlo a eventos, foros, reuniones organizadas por la Fundación.';
 
@@ -68,7 +71,7 @@ export function integralNotice(): LegalDocument {
     ),
     p('Información profesional o académica (principalmente al inscribirse en cursos), como:'),
     ul(...legalDetails.professionalOrAcademicData.map(value => [value])),
-    p('La Fundación no recaba datos personales sensibles, como los relativos a salud, creencias religiosas, filosóficas o morales.'),
+    p(sensitiveDataPending),
     h2({ strong: 'III. Finalidades del tratamiento de los datos.' }),
     h3({ strong: 'Finalidades primarias:' }),
     ul(
@@ -87,7 +90,7 @@ export function integralNotice(): LegalDocument {
     p('Los Datos serán tratados de conformidad con la Ley Federal de Protección de Datos Personales (en adelante La Ley), su Reglamento, los Lineamientos del Aviso de Privacidad y demás disposiciones complementarias vigentes y que no contravengan la vigente Ley.'),
     h3({ strong: 'Negativa al tratamiento de finalidades no primarias.' }),
     p('En caso de que no desee que sus datos personales sean tratados para alguna o todas las finalidades no primarias (secundarias), usted podrá manifestar la oposición correspondiente a la dirección de correo electrónico humanismoevolutivo@gmail.com : indicando en el asunto del correo la leyenda: “Oposición a finalidades no primarias del tratamiento de datos de Fundación Humanismo Evolutivo”, y en el texto del correo: su nombre completo, relación con Fundación Humanismo Evolutivo, en su caso, número de cuenta de alumno, así como aquellos datos personales vinculados a su solicitud y la negativa al tratamiento de los datos personales respecto de alguna o todas las finalidades secundarias.'),
-    p('La negativa para el uso de sus datos personales para estas finalidades no será motivo para que se le nieguen los servicios y/o productos que solicita o contrata con nosotros, quedando a salvo sus derechos a la revocación del consentimiento u oposición, en términos de lo establecido en los numerales VIII y IX del presente aviso de privacidad integral.'),
+    p('La negativa para el uso de sus datos personales para estas finalidades no será motivo para que se le nieguen los servicios y/o productos que solicita o contrata con nosotros, quedando a salvo su derecho de oposición y su derecho a revocar el consentimiento conforme a la sección V, «Ejercicio de derechos ARCO», y su apartado «Para revocación de su consentimiento».'),
     h2({ strong: 'IV. Limitación de uso o divulgación de datos personales.' }),
     p('Para limitar el uso o divulgación de sus datos personales, deberá presentar su solicitud a través de la dirección de correo electrónico: humanismoevolutivo@gmail.com  indicando en el asunto del correo la leyenda: “', { em: 'Limitación al Uso o divulgación de datos personales-Fundación Humanismo Evolutivo”' }, ', proporcionando en el texto del correo, los siguientes datos personales de identificación:'),
     ul(
@@ -120,8 +123,11 @@ export function integralNotice(): LegalDocument {
       ['Descripción clara y precisa de los datos personales motivo de dicha petición y propósito de su solicitud;'],
     ),
     h2({ strong: 'V. Ejercicio de derechos ARCO.' }),
-    p('El titular de los datos podrá ejercer sus derechos ARCO (acceso, rectificación, cancelación u oposición) enviando una solicitud al correo electrónico:'),
-    p({ strong: 'humanismoevolutivo@gmail.com' }),
+    p(
+      'El titular de los datos podrá ejercer sus derechos ARCO (acceso, rectificación, cancelación u oposición) enviando una solicitud por correo electrónico a ',
+      { link: arcoEmail, href: 'mailto:' + arcoEmail },
+      ' o presentándola en el domicilio indicado en la sección I, «Responsable».',
+    ),
     p('La solicitud deberá incluir:'),
     ul(
       ['Nombre del titular de los datos personales;'],
@@ -192,6 +198,7 @@ export function simplifiedNotice(): LegalDocument {
     p(responsibleSentence),
     h2({ strong: '¿Qué datos recabamos?' }),
     p('nombre completo y datos de contacto (correo electrónico, número telefónico), información profesional o datos de identificación digital (cookies, dirección IP, tipo de navegador, ubicación aproximada); en caso de donaciones: información necesaria para procesar pagos de manera segura, gestionada por proveedores certificados.'),
+    p(sensitiveDataPending),
     h2({ strong: '¿Para qué las usamos?' }),
     p({ strong: 'Finalidades primarias, necesarias para el servicio:' }, ' Registro en nuestra base datos; cumplir obligaciones legales y administrativas derivadas de nuestras operaciones; integrar el expediente de identificación y concentración de información general; mejorar la experiencia de navegación y el funcionamiento del sitio web.'),
     p({ strong: 'Finalidades secundarias que requieren su consentimiento:' }, ' Gestionar la comunicación y participación en programas, eventos y actividades de la Fundación; brindar información sobre proyectos, publicaciones y campañas sociales, educativas o culturales; mercadotecnia, publicidad o prospección comercial y en específico; Invitarlo a eventos, foros, reuniones organizadas por la Fundación.'),
