@@ -494,6 +494,33 @@ test('all question pages render their answer and show a video only when one is p
   }
 });
 
+test('a denied clipboard request announces and focuses the canonical question link on each attempt', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      value: {
+        async writeText() {
+          throw new DOMException('Clipboard access denied', 'NotAllowedError');
+        },
+      },
+    });
+  });
+  const path = questionPath(publishedQuestions()[0]);
+  const canonical = absoluteUrl(path);
+  await page.goto(`${path}?origen=prueba#question-narration`);
+
+  const share = page.getByRole('group', { name: 'Compartir', exact: true });
+  const copy = share.getByRole('button', { name: 'Copiar enlace' });
+  const link = share.getByRole('textbox', { name: 'Enlace', exact: true });
+  for (const attempt of ['initial copy', 'retry']) {
+    await copy.press('Enter');
+    await expect(share.getByRole('status'), attempt).toHaveText('Copia el enlace manualmente.');
+    await expect(link, attempt).toBeFocused();
+    await expect(link, attempt).toHaveValue(canonical);
+    await expect(link, attempt).toHaveJSProperty('selectionStart', 0);
+    await expect(link, attempt).toHaveJSProperty('selectionEnd', canonical.length);
+  }
+});
+
 test('Videos shows the complete library and can play a published question', async ({ page }) => {
   const questionCount = publishedQuestions().reduce((count, question) => count + (question.videos?.length ?? 0), 0);
   await page.goto('/videos');
