@@ -48,7 +48,7 @@ const responsibleSentence =
   `${legalDetails.name}, con domicilio para oír y recibir todo tipo de notificaciones el ubicado en: ${legalDetails.notificationAddress} y con número de RFC ${legalDetails.rfc}, es responsable del uso y protección de datos personales.`;
 
 const arcoEmail = 'humanismoevolutivo@gmail.com';
-const sensitiveDataPending = 'Datos personales sensibles. Pendiente de confirmar si se recaban y, en su caso, cuáles.';
+const sensitiveDataNotice = 'Datos personales sensibles. La Fundación no recaba datos personales sensibles a través de este sitio.';
 
 export const secondaryPurposeConsentWording =
   'Finalidades secundarias que requieren su consentimiento: Gestionar la comunicación y participación en programas, eventos y actividades de la Fundación; brindar información sobre proyectos, publicaciones y campañas sociales, educativas o culturales; mercadotecnia, publicidad o prospección comercial y en específico; Invitarlo a eventos, foros, reuniones organizadas por la Fundación.';
@@ -71,7 +71,7 @@ export function integralNotice(): LegalDocument {
     ),
     p('Información profesional o académica (principalmente al inscribirse en cursos), como:'),
     ul(...legalDetails.professionalOrAcademicData.map(value => [value])),
-    p(sensitiveDataPending),
+    p(sensitiveDataNotice),
     h2({ strong: 'III. Finalidades del tratamiento de los datos.' }),
     h3({ strong: 'Finalidades primarias:' }),
     ul(
@@ -166,6 +166,7 @@ export function integralNotice(): LegalDocument {
     p('Únicamente las personas autorizadas tendrán acceso a sus Datos.'),
     p('El sitio web puede contener enlaces a otros portales o plataformas de terceros. Fundación Humanismo Evolutivo no se responsabiliza por las prácticas de privacidad ni por el contenido de dichos sitios.'),
     p('Se recomienda revisar sus políticas antes de proporcionar información personal.'),
+    p('Para la impartición de clases en línea y actividades educativas, la Fundación utiliza herramientas tecnológicas de terceros operadas por Google (Google, Google Classroom y Google Meet). La Fundación mantiene su carácter de responsable respecto de los datos personales de los participantes conforme a este Aviso de Privacidad.'),
     p('El sitio web humanismoevolutivo.com utiliza cookies y tecnologías de seguimiento para analizar el tráfico, personalizar contenidos y mejorar la experiencia del usuario.'),
     p('Los datos personales que recabamos a través de estas tecnologías son los siguientes:'),
     ul(
@@ -198,7 +199,7 @@ export function simplifiedNotice(): LegalDocument {
     p(responsibleSentence),
     h2({ strong: '¿Qué datos recabamos?' }),
     p('nombre completo y datos de contacto (correo electrónico, número telefónico), información profesional o datos de identificación digital (cookies, dirección IP, tipo de navegador, ubicación aproximada); en caso de donaciones: información necesaria para procesar pagos de manera segura, gestionada por proveedores certificados.'),
-    p(sensitiveDataPending),
+    p(sensitiveDataNotice),
     h2({ strong: '¿Para qué las usamos?' }),
     p({ strong: 'Finalidades primarias, necesarias para el servicio:' }, ' Registro en nuestra base datos; cumplir obligaciones legales y administrativas derivadas de nuestras operaciones; integrar el expediente de identificación y concentración de información general; mejorar la experiencia de navegación y el funcionamiento del sitio web.'),
     p({ strong: 'Finalidades secundarias que requieren su consentimiento:' }, ' Gestionar la comunicación y participación en programas, eventos y actividades de la Fundación; brindar información sobre proyectos, publicaciones y campañas sociales, educativas o culturales; mercadotecnia, publicidad o prospección comercial y en específico; Invitarlo a eventos, foros, reuniones organizadas por la Fundación.'),
@@ -243,10 +244,11 @@ export function termsDocument(): LegalDocument {
       p('Todo el contenido del Sitio - incluyendo textos, imágenes, fotografías, gráficos, logotipos, videos, audios, documentos, materiales descargables y diseños - es propiedad de Fundación Humanismo Evolutivo o se utiliza con la autorización correspondiente de sus titulares.'),
       p('Queda estrictamente prohibida, ya sea en forma total o parcial, su reproducción, distribución, modificación o uso sin autorización previa y por escrito de la Fundación.'),
       p('El uso legítimo de los materiales está limitado a fines informativos, educativos y no comerciales, siempre citando la fuente "Fundación Humanismo Evolutivo".'),
-      h2({ strong: '5.Enlaces externos' }),
+      h2({ strong: '5. Enlaces externos' }),
       p('El Sitio puede contener enlaces a sitios de terceros con el fin de facilitar el acceso a información adicional.'),
       p('La Fundación no controla ni se hace responsable del contenido, políticas o prácticas de privacidad de dichos sitios.'),
       p('La inclusión de estos enlaces no implica patrocinio, respaldo o asociación alguna con los responsables de dichos portales.'),
+      p('Para las clases en línea y actividades educativas podrán utilizarse enlaces y plataformas de Google (Google, Google Classroom y Google Meet), cuyo funcionamiento técnico y políticas de plataforma se rigen por los términos de dicho proveedor, sin perjuicio de la responsabilidad de la Fundación sobre los datos personales conforme al Aviso de Privacidad.'),
       h2({ strong: '6.Donaciones y colaboraciones' }),
       p('En caso de que el Sitio ofrezca opciones para realizar donaciones en línea, éstas se efectuarán mediante plataformas seguras y certificadas.'),
       p('La Fundación no almacena información financiera ni bancaria de los donantes.'),

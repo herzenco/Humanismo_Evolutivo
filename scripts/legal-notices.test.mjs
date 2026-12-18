@@ -66,11 +66,11 @@ test('legal pages publish the confirmed data and retain the supplied Spanish wor
   assert.doesNotMatch(terms, /acepta plenamente estos términos/);
 });
 
-test('both privacy notices leave sensitive-data wording pending confirmation', () => {
+test('both privacy notices state that the site does not collect sensitive personal data', () => {
   for (const notice of [integralNotice(), simplifiedNotice()]) {
     const text = visibleText(notice);
-    assert.match(text, /Datos personales sensibles\. Pendiente de confirmar si se recaban y, en su caso, cuáles\./);
-    assert.doesNotMatch(text, /no recaba datos personales sensibles|Existe la posibilidad de recabar/i);
+    assert.match(text, /^Datos personales sensibles\. La Fundación no recaba datos personales sensibles a través de este sitio\.$/m);
+    assert.doesNotMatch(text, /Pendiente de confirmar si se recaban|Existe la posibilidad de recabar/i);
   }
 });
 
