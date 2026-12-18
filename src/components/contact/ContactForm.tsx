@@ -3,6 +3,9 @@ import { useState } from 'react';
 import { SimplifiedNotice } from '@/components/legal/SimplifiedNotice';
 import { useSpanishFieldValidation } from '@/hooks/useSpanishFieldValidation';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { CONTACT_SUBJECT_MAX_LENGTH } from '@/lib/contact';
+
+const categories = ['Cursos', 'Visitas', 'Prensa', 'Otro'];
 
 export default function ContactForm() {
   const { language } = useLanguage();
@@ -10,6 +13,11 @@ export default function ContactForm() {
   const fields = useSpanishFieldValidation();
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
   const [error, setError] = useState('');
+  const [category, setCategory] = useState('');
+  const [subjectTooLong, setSubjectTooLong] = useState(false);
+  const subjectPrefix = category ? `[${category}] ` : '';
+  const subjectLimit = CONTACT_SUBJECT_MAX_LENGTH - subjectPrefix.length;
+  const subjectAttributes = fields.attributes('subject');
   const label = {
     name: en ? 'Name' : 'Nombre',
     email: en ? 'Email' : 'Correo electrónico',
@@ -27,6 +35,13 @@ export default function ContactForm() {
     const form = event.currentTarget;
     if (!fields.validate(form, ['name', 'email', 'subject', 'message', 'consent'])) return;
     const data = new FormData(form);
+    const subject = String(data.get('subject')).trim();
+    if (subject.length > subjectLimit) {
+      setSubjectTooLong(true);
+      const subjectInput = form.elements.namedItem('subject');
+      if (subjectInput instanceof HTMLInputElement) subjectInput.focus();
+      return;
+    }
     const fallbackError = en ? 'We could not send your message. Please try again.' : 'No pudimos enviar tu mensaje. Intenta de nuevo.';
     setStatus('sending');
     setError('');
@@ -39,7 +54,7 @@ export default function ContactForm() {
           name: data.get('name'),
           email: data.get('email'),
           phone: data.get('phone') || '',
-          subject: data.get('subject'),
+          subject: subjectPrefix + subject,
           message: data.get('message'),
           consent: data.get('consent') === 'on',
           secondaryConsent: data.get('secondaryConsent') === 'on',
@@ -53,6 +68,7 @@ export default function ContactForm() {
         return;
       }
       form.reset();
+      setCategory('');
       setStatus('sent');
     } catch {
       setStatus('error');
@@ -65,7 +81,28 @@ export default function ContactForm() {
     <label>{label.name}<input name="name" {...fields.attributes('name')} aria-label={label.name} required maxLength={120} autoComplete="name" />{fields.feedback('name')}</label>
     <label>{label.email}<input name="email" {...fields.attributes('email')} aria-label={label.email} type="email" required maxLength={254} autoComplete="email" />{fields.feedback('email')}</label>
     <label>{label.phone}<input name="phone" aria-label={label.phone} type="tel" maxLength={40} autoComplete="tel" /></label>
-    <label>{label.subject}<input name="subject" {...fields.attributes('subject')} aria-label={label.subject} required maxLength={160} />{fields.feedback('subject')}</label>
+    <label>Categoría (opcional)
+      <select name="category" value={category} onChange={event => {
+        setCategory(event.currentTarget.value);
+        setSubjectTooLong(false);
+      }}>
+        <option value="">Sin categoría</option>
+        {categories.map(value => <option key={value}>{value}</option>)}
+      </select>
+    </label>
+    <label>{label.subject}
+      <input
+        name="subject"
+        {...subjectAttributes}
+        aria-label={label.subject}
+        aria-invalid={subjectTooLong || subjectAttributes['aria-invalid']}
+        aria-describedby={subjectTooLong ? 'contact-subject-limit' : subjectAttributes['aria-describedby']}
+        required
+        maxLength={subjectLimit}
+        onChange={() => setSubjectTooLong(false)}
+      />
+      {subjectTooLong ? <span id="contact-subject-limit" role="alert">Máximo {subjectLimit} caracteres.</span> : fields.feedback('subject')}
+    </label>
     <label>{label.message}<textarea name="message" {...fields.attributes('message')} aria-label={label.message} required maxLength={5000} rows={6} />{fields.feedback('message')}</label>
     <label className="portal-review-confirm"><input name="consent" {...fields.attributes('consent')} aria-label={label.consent} type="checkbox" required /><span>{label.consent}</span></label>
     {fields.feedback('consent')}

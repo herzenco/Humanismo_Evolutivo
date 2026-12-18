@@ -190,12 +190,14 @@ test('home controls retain names from their visible content', async ({ page }) =
   await expect(page.locator('button.he-abf7b48b8')).toHaveAccessibleName(/documental.*Parque Cancún/i);
   await expect(page.locator('img.he-documentary-poster')).toHaveAccessibleName('Parque Cancún');
   await expect(page.locator('a[href*="biografia-mcm"]')).toHaveCount(0);
+  const bookNumbers = ['01', '02', '03', '04', '05', '06', '07', '08', '09'];
+  await expect(page.locator('#s6 .he-59f40951f')).toHaveText(bookNumbers);
   await page.goto('/libros');
   await expect(page.getByText('Biografía MCM', { exact: true })).toHaveCount(0);
   await expect(page.locator('a[href*="biografia-mcm"]')).toHaveCount(0);
   await expect(page.locator('.design-book-row')).toHaveCount(9);
   await expect(page.locator('.design-book-row .design-eyebrow')).toHaveText(
-    ['01', '02', '03', '04', '05', '07', '08', '09', '10'].map(number => new RegExp(`^${number} ·`)),
+    bookNumbers.map(number => new RegExp(`^${number} ·`)),
   );
 });
 
@@ -252,6 +254,31 @@ test('public page templates fit narrow phones and tablets, including the open mo
   await expect(mobile.getByRole('link', { name: 'Preguntas' })).toBeVisible();
   await page.keyboard.press('Escape');
   // The first Escape closes the disclosure and the second closes the menu.
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('button', { name: 'Abrir menú' })).toBeFocused();
+});
+
+test('Clases is active in the main navigation and Recursos closes independently', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/clases');
+  const desktop = page.getByRole('navigation', { name: 'Principal', exact: true });
+  await expect(desktop.locator(':scope > a[href="/clases"]')).toHaveAttribute('aria-current', 'page');
+  await expect(desktop.locator('details a[href="/clases"]')).toHaveCount(0);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole('button', { name: 'Abrir menú' }).click();
+  const mobile = page.getByRole('navigation', { name: 'Menú principal' });
+  await expect(mobile.locator(':scope > a[href="/clases"]')).toHaveAttribute('aria-current', 'page');
+  const resources = mobile.locator('summary');
+  await resources.focus();
+  await page.keyboard.press('Enter');
+  await expect(mobile.getByRole('link', { name: 'Preguntas' })).toBeVisible();
+  await expect(mobile.locator('details a[href="/clases"]')).toHaveCount(0);
+  await page.keyboard.press('Tab');
+  await expect(mobile.getByRole('link', { name: 'Libros', exact: true })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(resources).toBeFocused();
+  await expect(mobile.getByRole('link', { name: 'Preguntas' })).toBeHidden();
   await page.keyboard.press('Escape');
   await expect(page.getByRole('button', { name: 'Abrir menú' })).toBeFocused();
 });
@@ -464,6 +491,33 @@ test('all question pages render their answer and show a video only when one is p
     expect(html).toContain('id="question-narration"');
     expect(html.includes('<video'), `Video on question ${question.number}`).toBe(Boolean(question.videos?.length));
     expect(html).not.toMatch(/question-video-notify|question-video-coming-soon|Avísenme cuando esté disponible/);
+  }
+});
+
+test('a denied clipboard request announces and focuses the canonical question link on each attempt', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      value: {
+        async writeText() {
+          throw new DOMException('Clipboard access denied', 'NotAllowedError');
+        },
+      },
+    });
+  });
+  const path = questionPath(publishedQuestions()[0]);
+  const canonical = absoluteUrl(path);
+  await page.goto(`${path}?origen=prueba#question-narration`);
+
+  const share = page.getByRole('group', { name: 'Compartir', exact: true });
+  const copy = share.getByRole('button', { name: 'Copiar enlace' });
+  const link = share.getByRole('textbox', { name: 'Enlace', exact: true });
+  for (const attempt of ['initial copy', 'retry']) {
+    await copy.press('Enter');
+    await expect(share.getByRole('status'), attempt).toHaveText('Copia el enlace manualmente.');
+    await expect(link, attempt).toBeFocused();
+    await expect(link, attempt).toHaveValue(canonical);
+    await expect(link, attempt).toHaveJSProperty('selectionStart', 0);
+    await expect(link, attempt).toHaveJSProperty('selectionEnd', canonical.length);
   }
 });
 

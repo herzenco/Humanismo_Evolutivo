@@ -1,3 +1,4 @@
+import { WebPageJsonLd } from '@/components/seo/JsonLd';
 import { getQuestions, readQaResources } from '@/lib/qa-resources';
 import { notFound } from 'next/navigation';
 import MediaHero, { mediaDescription } from '@/components/design/MediaHero';
@@ -36,6 +37,7 @@ export default async function VideosPage({ params }: Props) {
     }));
   });
   return <PageWrapper>
+    <WebPageJsonLd title="Videos" description={mediaDescription('videos', lang)} path="/videos" language={lang} />
     <MediaHero kind="videos" language={lang} />
     <section className="design-media-list">
       <div className="design-content-width">
