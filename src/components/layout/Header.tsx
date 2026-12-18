@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { ChevronDown, GraduationCap, Menu, Search, Shield, X } from 'lucide-react';
 import Link from '@/components/LocalizedLink';
-import { EDUCATION_WAITLIST_URL } from '@/lib/site';
+import { EDUCATION_WAITLIST_URL, unlocalizedPath } from '@/lib/site';
 import { LanguageToggle } from '@/components/ui/language-toggle';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useAdmin } from '@/hooks/useAdmin';
@@ -17,7 +17,6 @@ function ResourcesNavigation({ onNavigate }: { onNavigate?: () => void }) {
   const trigger = useRef<HTMLElement>(null);
   const links = [
     [t('nav.books'), '/libros'],
-    [es ? 'Clases' : 'Classes', '/clases'],
     ['Videos', '/videos'],
     ['Podcasts', '/podcasts'],
     [es ? 'Revista' : 'Magazine', '/resources'],
@@ -33,6 +32,7 @@ function ResourcesNavigation({ onNavigate }: { onNavigate?: () => void }) {
     }}
     onKeyDown={event => {
       if (event.key !== 'Escape' || !event.currentTarget.open) return;
+      event.preventDefault();
       event.stopPropagation();
       event.currentTarget.open = false;
       trigger.current?.focus();
@@ -50,7 +50,7 @@ function ResourcesNavigation({ onNavigate }: { onNavigate?: () => void }) {
 
 export default function Header() {
   const [open, setOpen] = useState(false);
-  const pathname = usePathname();
+  const pathname = unlocalizedPath(usePathname());
   const { t, language } = useLanguage();
   const { isAdmin } = useAdmin();
   const toggle = useRef<HTMLButtonElement>(null);
@@ -58,10 +58,15 @@ export default function Header() {
     [t('nav.author'), '/autor'], [t('nav.events'), '/eventos'],
     [t('nav.vision'), '/vision'], [language === 'es' ? 'Jardines' : 'Gardens', '/jardines'],
     [language === 'es' ? 'Contacto' : 'Contact', '/contacto'],
+    [language === 'es' ? 'Clases' : 'Classes', '/clases'],
   ];
   useEffect(() => {
     if (!open) return;
-    const close = (event: KeyboardEvent) => { if (event.key === 'Escape') { setOpen(false); toggle.current?.focus(); } };
+    const close = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || event.defaultPrevented) return;
+      setOpen(false);
+      toggle.current?.focus();
+    };
     document.addEventListener('keydown', close);
     return () => document.removeEventListener('keydown', close);
   }, [open]);

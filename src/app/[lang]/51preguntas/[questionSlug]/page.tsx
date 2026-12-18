@@ -6,6 +6,7 @@ import PageWrapper from '@/components/layout/PageWrapper';
 import QuestionStructuredData from '@/components/questions/QuestionStructuredData';
 import QuestionVideoPlayer from '@/components/questions/QuestionVideoPlayer';
 import QuestionText from '@/components/questions/QuestionText';
+import QuestionShare from '@/components/questions/QuestionShare';
 import { PhilosopherDisclaimer, mentionsPhilosophers } from '@/components/design/PhilosopherDisclaimer';
 import { questionKeywords, publishedQuestions, questionBySlug, questionPath, questionSlug as canonicalSlug } from '@/data/questions';
 import { getQuestions } from '@/lib/qa-resources';
@@ -75,6 +76,7 @@ export default async function QuestionPage({ params }: Props) {
         {[40, 41, 42, 43].includes(question.number) && <Link href="/clases" className="design-button design-button-outline">
           {en ? 'Philosophy and anthropology courses in Cancún' : 'Cursos de filosofía y antropología en Cancún'}
         </Link>}
+        <QuestionShare key={canonical} title={title} url={canonical} />
         <nav className="questions-pagination" aria-label={en ? 'Question navigation' : 'Navegación entre preguntas'}>{previous ? <Link href={questionPath(previous)}><ArrowLeft size={18} /><span><small>{en ? 'Previous question' : 'Pregunta anterior'}</small>{titleFor(lang, previous.number, previous.title, source)}</span></Link> : <span />}{next ? <Link href={questionPath(next)}><span><small>{en ? 'Next question' : 'Siguiente pregunta'}</small>{titleFor(lang, next.number, next.title, source)}</span><ArrowRight size={18} /></Link> : null}</nav>
         <Link href="/51preguntas" className="design-button design-button-outline"><List size={18} />{en ? 'View all questions' : 'Ver todas las preguntas'}</Link>
       </div>

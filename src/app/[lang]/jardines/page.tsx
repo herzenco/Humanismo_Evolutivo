@@ -1,10 +1,11 @@
+import { WebPageJsonLd } from '@/components/seo/JsonLd';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import PageWrapper from '@/components/layout/PageWrapper';
 import { publicCopy } from '@/components/design/publicCopy';
 import { pageMetadata } from '@/lib/seo';
-import { isLanguage } from '@/lib/site';
+import { EDUCATION_WAITLIST_URL, isLanguage } from '@/lib/site';
 import GardenGallery from './GardenGallery';
 import { getGalleryImages } from './gallery-images';
 import styles from './gardens.module.css';
@@ -132,6 +133,7 @@ export default async function GardensPage({ params }: Props) {
   };
 
   return <PageWrapper>
+    <WebPageJsonLd title={text.title} description={text.description} path="/jardines" language={lang} />
     <section className={`design-media-hero ${styles.hero}`}>
       <div className="design-content-width">
         <h1>{text.title}</h1>
@@ -170,9 +172,12 @@ export default async function GardensPage({ params }: Props) {
         <p>{text.parkOverview}</p>
         <p>{text.parkHistory}</p>
       </div>
-      <div className="design-actions">
+      <div className={`design-actions ${styles.parkActions}`}>
         <a className="design-button" href="https://www.parquecancun.org/visita/">
           {text.parkVisitButton}<ArrowUpRight size={17} aria-hidden="true" />
+        </a>
+        <a className="design-button design-button-outline" href={EDUCATION_WAITLIST_URL}>
+          Acceso anticipado<ArrowUpRight size={17} aria-hidden="true" />
         </a>
       </div>
       <div className={styles.parkLinks}>

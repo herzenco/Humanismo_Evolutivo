@@ -1,3 +1,4 @@
+import { WebPageJsonLd } from '@/components/seo/JsonLd';
 import { pageMetadata } from "@/lib/seo";
 import { ArrowUpRight, LibraryBig } from "lucide-react";
 import Image from "next/image";
@@ -12,18 +13,20 @@ import { getMagazineArticles } from "@/lib/qa-resources";
 
 const description = "Artículos y reflexiones sobre filosofía, conciencia, ciencia y espiritualidad en la revista de Humanismo Evolutivo.";
 
-export const metadata = pageMetadata({
+const pageDetails = {
   title: "Revista de Humanismo Evolutivo",
   description,
   path: "/resources",
-  language: "es",
-  localized: false,
-});
+  language: "es" as const,
+};
+
+export const metadata = pageMetadata({ ...pageDetails, localized: false });
 
 export default async function ResourcesPage() {
   const resourceArticles = await getMagazineArticles();
   return (
     <PageWrapper>
+      <WebPageJsonLd {...pageDetails} />
       <ResourceAnalytics pageType="resources_index" />
 
       <section className="relative overflow-hidden bg-gradient-to-br from-navy-dark via-navy to-navy-light py-28 text-white md:py-36">
