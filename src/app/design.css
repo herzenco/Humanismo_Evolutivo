@@ -484,6 +484,10 @@ body { font-family:'Source Sans 3',system-ui,sans-serif; background:#FAF7EF; col
 .questions-answer h2 { font-size:36px; line-height:1.15; font-weight:600; color:#173F2C; margin-bottom:24px; }
 .questions-answer p { color:#3E4D43; font-size:20px; line-height:1.8; margin-block:0 24px; }
 .questions-hero p.questions-byline { font-size:15px; color:#D4AF5A; margin-top:24px; }
+.questions-share { display:grid; gap:8px; margin-top:32px; }
+.questions-share-actions { display:flex; flex-wrap:wrap; gap:8px; }
+.questions-share-actions .design-button { min-height:44px; padding:8px 16px; font-size:15px; }
+.questions-share input { width:100%; padding:8px 12px; border:1px solid #758471; border-radius:8px; }
 .questions-pagination { display:flex; justify-content:space-between; gap:24px; border-top:1px solid #DCE5D2; padding-top:32px; margin:48px 0 32px; }
 .questions-pagination a { display:flex; align-items:center; gap:12px; color:#2F6B45; max-width:48%; font-size:18px; }
 .questions-pagination small { display:block; font-size:12px; text-transform:uppercase; letter-spacing:.08em; margin-bottom:8px; }
@@ -898,6 +902,7 @@ body { font-family:'Source Sans 3',system-ui,sans-serif; background:#FAF7EF; col
 
 .design-search-form input::placeholder { color:#536357; opacity:1; }
 #contacto .portal-admin-form input,
+#contacto .portal-admin-form select,
 #contacto .portal-admin-form textarea { border-color:#758471; }
 #contacto .portal-admin-form input[type="checkbox"] { width:24px; height:24px; padding:0; }
 #contacto [role="alert"] { color:#9b2e22; }

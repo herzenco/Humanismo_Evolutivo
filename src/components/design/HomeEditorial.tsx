@@ -8,7 +8,7 @@ import { useRef, type MouseEvent } from 'react';
 import { bookForLanguage } from '@/lib/book-english';
 import { books, bookCovers } from '@/data/books';
 import Image from 'next/image';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import VideoDialog from './VideoDialog';
 import { homeVideos } from '@/config/home-videos';
 import Link from '@/components/LocalizedLink';
@@ -52,7 +52,11 @@ export default function HomeEditorial() {
 {tx("Un viaje de conciencia para entender quiénes somos, de dónde venimos y hacia dónde vamos, conectando ciencia, espíritu y humanidad.")}
 </p>
 <div className="he-152d372b7 he-row">
-<Link href="/libros" prefetch={false} className="he-21e3a953a he-row">
+<Link href={EDUCATION_WAITLIST_URL} prefetch={false} className="he-21e3a953a he-row">
+Acceso anticipado
+<ArrowUpRight size={18} aria-hidden="true" />
+</Link>
+<Link href="/libros" prefetch={false} className="he-b9cc09976 he-row">
 {tx("Explorar libros\n")}
 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
 <path d="M5 12h14M13 6l6 6-6 6">
@@ -302,13 +306,13 @@ export default function HomeEditorial() {
 </div>
 </VideoDialog>
 </section>
-<section id="s5" className="he-0ee09cc2f he-row">
+<section id="s5" className="he-0ee09cc2f he-row" aria-labelledby="home-questions-collection">
 <div className="he-c2365a66f he-sized">
 <div className="he-3619f855d he-row">
 <span className="he-702f28551 he-row he-sized">
 {tx("5")}
 </span>
-<h2 className="he-22e182e34 he-h2">
+<h2 id="home-questions-collection" className="he-22e182e34 he-h2">
 {tx("Explorar las 51 grandes preguntas")}
 </h2>
 </div>
@@ -327,8 +331,8 @@ export default function HomeEditorial() {
 </svg>
 </Link>
 </div>
-<div className="he-77dd9108d he-row">
-<div className="he-f46dabc48 he-row">
+<div className="home-questions-collection-art">
+<div className="he-f46dabc48">
 <div className="he-55adca8b6 he-sized">
 <span className="he-cf456a5be">
 {tx("51")}
@@ -366,7 +370,7 @@ export default function HomeEditorial() {
   const book = bookForLanguage(source, language, t);
   return <article key={book.id} className="he-ff96ce4f1 he-row">
 <Link href={`/libros/${book.id}`}><img width="600" height="900" src={book.coverImage} alt={`${tx("Portada de")} ${book.title}`} loading="lazy" className="he-211d92610 he-sized" /></Link>
-<div className="he-355eeddb9"><span className="he-59f40951f">{String(book.collectionNumber ?? index + 1).padStart(2, '0')}</span>
+<div className="he-355eeddb9"><span className="he-59f40951f">{String(index + 1).padStart(2, '0')}</span>
 <h3 className="he-269aa0047 he-h3"><Link href={`/libros/${book.id}`}>{book.title}</Link></h3>
 {language === 'en' ? <p className="he-d30482db2">{book.subtitle}</p> : null}
 <p className="he-d30482db2">{book.excerpt}</p>
