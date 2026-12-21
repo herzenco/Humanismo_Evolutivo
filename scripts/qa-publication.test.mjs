@@ -88,8 +88,13 @@ test('QA publications add event URLs and cannot replace the existing event recor
   assert.deepEqual((await getEvents('es')).map(event => event.id), [row.slug, ...legacy]);
   assert.equal((await getEvents('en'))[0].titleKey, row.payload.titleEn);
 
+  const projectId = process.env.VERCEL_PROJECT_ID;
+  delete process.env.VERCEL_PROJECT_ID;
   process.env.QA_GATE_ENABLED = 'false';
-  t.after(() => { process.env.QA_GATE_ENABLED = 'true'; });
+  t.after(() => {
+    if (projectId !== undefined) process.env.VERCEL_PROJECT_ID = projectId;
+    process.env.QA_GATE_ENABLED = 'true';
+  });
   assert.deepEqual((await getEvents('es')).map(event => event.id), legacy);
   assert.equal(fetchEvents.mock.callCount(), 2);
 });
