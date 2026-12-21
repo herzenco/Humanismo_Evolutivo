@@ -1,5 +1,4 @@
-import Link from "next/link";
-export default function EventsIntro() { return <div className="editorial"><section aria-labelledby="eventos-titulo" className="he-810482f0f he-row">
+export default function EventsIntro({ eventCount, managed }: { eventCount: number; managed: boolean }) { return <div className="editorial"><section aria-labelledby="eventos-titulo" className="he-810482f0f he-row">
 <div className="he-020336aa0 he-sized">
 <div className="he-d76576463">
 {"EVENTOS Y PRESENTACIONES"}
@@ -24,9 +23,9 @@ export default function EventsIntro() { return <div className="editorial"><secti
 </a>
 <span className="he-bbcb556e6">
 <span className="he-fa7cf820b">
-{"2"}
+{eventCount}
 </span>
-{" EVENTOS · CANCÚN, QUINTANA ROO"}
+{managed ? (eventCount === 1 ? " EVENTO" : " EVENTOS") : " EVENTOS · CANCÚN, QUINTANA ROO"}
 </span>
 </div>
 </div>

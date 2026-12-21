@@ -32,6 +32,7 @@ process.env.QA_RESOURCE_SUPABASE_URL = 'https://nywgzeucqbfgvyjfmvgt.supabase.co
 process.env.QA_RESOURCE_SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_mock';
 process.env.QA_GATE_ENABLED = 'true';
 const { getMagazineArticles } = await import('../src/lib/qa-resources.ts');
+const { getEvents } = await import('../src/lib/events.ts');
 hooks.deregister();
 
 test('Revista picks up an admin publication after an empty response and respects removal', async t => {
@@ -65,4 +66,30 @@ test('the editorial reader lets Next switch from prerendering to request-time re
   t.after(() => { delete globalThis.qaDynamicSignal; });
   t.mock.method(globalThis, 'fetch', async () => { throw signal; });
   await assert.rejects(getMagazineArticles('boletin'), error => error === signal);
+});
+
+test('QA publications add event URLs and cannot replace the existing event records', async t => {
+  const row = {
+    slug: 'evento-de-prueba', version: 2, updated_at: '2026-12-21T20:00:00+00:00',
+    payload: {
+      title: 'Evento de prueba', titleEn: 'Test event', description: 'Descripción',
+      date: '2027-01-07', category: 'Conferencia', location: 'En línea', imageUrl: '/design/event.webp',
+    },
+  };
+  const fetchEvents = t.mock.method(globalThis, 'fetch', (_url, input) => {
+    assert.equal(input.cache, 'no-store');
+    assert.equal(JSON.parse(input.body).p_kind, 'eventos');
+    return Promise.resolve(Response.json([
+      row, { ...row, slug: 'smge-2025' }, { ...row, slug: 'retirado', payload: null },
+    ]));
+  });
+
+  const legacy = ['smge-2025', 'conferencia-paz-2025'];
+  assert.deepEqual((await getEvents('es')).map(event => event.id), [row.slug, ...legacy]);
+  assert.equal((await getEvents('en'))[0].titleKey, row.payload.titleEn);
+
+  process.env.QA_GATE_ENABLED = 'false';
+  t.after(() => { process.env.QA_GATE_ENABLED = 'true'; });
+  assert.deepEqual((await getEvents('es')).map(event => event.id), legacy);
+  assert.equal(fetchEvents.mock.callCount(), 2);
 });
