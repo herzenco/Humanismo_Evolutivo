@@ -1,7 +1,7 @@
 // The QA marketing site uses the same published payload contract.
 import { z } from "zod";
 
-export const resourceKind = z.enum(["videos", "revista", "clases", "preguntas", "boletin", "libros", "podcasts", "eventos"]);
+export const resourceKind = z.enum(["videos", "revista", "clases", "preguntas", "boletin", "libros", "podcasts", "eventos", "paginas"]);
 export type ResourceKind = z.infer<typeof resourceKind>;
 export const resourceSlug = z.string().regex(/^[a-z0-9][a-z0-9-]{0,99}$/);
 
@@ -18,6 +18,21 @@ function mediaLocation(value: string) {
 }
 
 const media = text(2048).refine(mediaLocation);
+
+export const editorialPagePayload = z.object({
+  title: text(200),
+  summary: text(500),
+  body: text(18000),
+  cover: media.optional(),
+  coverAlt: text(200).optional(),
+  seoTitle: text(65).optional(),
+  seoDescription: text(160).optional(),
+}).strict().refine(page => Boolean(page.cover) === Boolean(page.coverAlt), {
+  path: ["coverAlt"],
+  message: "La imagen de portada requiere texto alternativo.",
+});
+export type EditorialPagePayload = z.infer<typeof editorialPagePayload>;
+
 export const videoPayload = z.object({
   title: text(200),
   titleEn: z.string().trim().max(200),

@@ -19,6 +19,7 @@ const SPANISH_ROOTS = new Set([
   'podcasts',
   'medios',
   'eventos',
+  'paginas',
   'contacto',
   'vision',
   'privacidad',
