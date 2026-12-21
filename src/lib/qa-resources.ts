@@ -45,7 +45,8 @@ export const readQaResources = cache(async (kind: ResourceKind) => {
       headers: { apikey: publishableKey, 'Content-Type': 'application/json' },
       body: JSON.stringify({ p_kind: kind, p_token: token }),
       signal: AbortSignal.timeout(5000),
-      ...(kind === 'revista' || kind === 'boletin' || kind === 'eventos' ? { cache: 'no-store' } : { next: { revalidate: 30 } }),
+      ...(kind === 'revista' || kind === 'boletin' || kind === 'eventos' || kind === 'paginas'
+        ? { cache: 'no-store' } : { next: { revalidate: 30 } }),
     });
     if (!response.ok) throw new Error('HTTP ' + response.status);
     return z.array(resourceRow).parse(await response.json());

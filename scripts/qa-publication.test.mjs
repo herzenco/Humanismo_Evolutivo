@@ -33,7 +33,18 @@ process.env.QA_RESOURCE_SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_mock';
 process.env.QA_GATE_ENABLED = 'true';
 const { getMagazineArticles } = await import('../src/lib/qa-resources.ts');
 const { getEvents } = await import('../src/lib/events.ts');
+const { getQaEditorialPages } = await import('../src/lib/editorial-pages.ts');
 hooks.deregister();
+
+function disableQaProject(t) {
+  const projectId = process.env.VERCEL_PROJECT_ID;
+  delete process.env.VERCEL_PROJECT_ID;
+  process.env.QA_GATE_ENABLED = 'false';
+  t.after(() => {
+    if (projectId !== undefined) process.env.VERCEL_PROJECT_ID = projectId;
+    process.env.QA_GATE_ENABLED = 'true';
+  });
+}
 
 test('Revista picks up an admin publication after an empty response and respects removal', async t => {
   const row = {
@@ -88,13 +99,39 @@ test('QA publications add event URLs and cannot replace the existing event recor
   assert.deepEqual((await getEvents('es')).map(event => event.id), [row.slug, ...legacy]);
   assert.equal((await getEvents('en'))[0].titleKey, row.payload.titleEn);
 
-  const projectId = process.env.VERCEL_PROJECT_ID;
-  delete process.env.VERCEL_PROJECT_ID;
-  process.env.QA_GATE_ENABLED = 'false';
-  t.after(() => {
-    if (projectId !== undefined) process.env.VERCEL_PROJECT_ID = projectId;
-    process.env.QA_GATE_ENABLED = 'true';
-  });
+  disableQaProject(t);
   assert.deepEqual((await getEvents('es')).map(event => event.id), legacy);
   assert.equal(fetchEvents.mock.callCount(), 2);
+});
+
+test('editorial pages pick up only valid QA publications and disappear when withdrawn', async t => {
+  const published = {
+    slug: 'pagina-de-prueba',
+    version: 2,
+    updated_at: '2026-12-21T20:00:00+00:00',
+    payload: {
+      title: 'Página editorial', summary: 'Resumen', body: 'Primera línea\n\nSegunda línea',
+      seoTitle: 'Título para compartir', seoDescription: 'Descripción para compartir',
+    },
+  };
+  let entries = [
+    published,
+    { ...published, slug: 'borrador', payload: null },
+    { ...published, slug: 'portada-invalida', payload: { ...published.payload, cover: 'javascript:alert(1)', coverAlt: 'Portada' } },
+  ];
+  const fetchPages = t.mock.method(globalThis, 'fetch', (_url, input) => {
+    assert.equal(JSON.parse(input.body).p_kind, 'paginas');
+    assert.equal(input.cache, 'no-store');
+    return Promise.resolve(Response.json(entries));
+  });
+
+  assert.deepEqual(await getQaEditorialPages(), [{
+    ...published.payload, slug: published.slug, updatedAt: published.updated_at,
+  }]);
+  entries = [];
+  assert.deepEqual(await getQaEditorialPages(), []);
+  disableQaProject(t);
+  entries = [published];
+  assert.deepEqual(await getQaEditorialPages(), []);
+  assert.equal(fetchPages.mock.callCount(), 2);
 });
