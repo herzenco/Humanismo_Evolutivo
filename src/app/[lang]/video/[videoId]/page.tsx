@@ -9,7 +9,7 @@ import { getPublicSiteData } from '@/lib/public-content';
 import { qaVideoCopy } from '@/lib/qa-video-placement';
 import { getQaStandaloneVideos } from '@/lib/standalone-videos';
 type Params = { lang: string; videoId: string };
-export function generateStaticParams() { return ['es', 'en'].flatMap(lang => videos.map(video => ({ lang, videoId: String(video.id) }))); }
+
 export async function generateMetadata({ params }: { params: Promise<Params> }) {
   const { lang, videoId } = await params;
   if (!isLanguage(lang)) notFound();
