@@ -7,6 +7,7 @@ import PageWrapper from '@/components/layout/PageWrapper';
 import { publishedQuestions } from '@/data/questions';
 import { videoDuration, type LibraryVideo } from '@/data/video-library';
 import { pageMetadata } from '@/lib/seo';
+import { qaGateEnabled } from '@/lib/qa-gate';
 import { isLanguage } from '@/lib/site';
 
 type Props = { params: Promise<{ lang: string }> };
@@ -42,7 +43,7 @@ export default async function VideosPage({ params }: Props) {
     <section className="design-media-list">
       <div className="design-content-width">
         <div className="design-section-heading"><h2>{lang === 'es' ? 'Ideas que nos conectan' : 'Ideas that connect us'}</h2></div>
-        <VideoLibrary changes={changes} questionVideos={questionVideos} />
+        <VideoLibrary changes={changes} questionVideos={questionVideos} qaPlacementsEnabled={qaGateEnabled()} />
       </div>
     </section>
   </PageWrapper>;

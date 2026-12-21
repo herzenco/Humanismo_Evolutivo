@@ -5,7 +5,7 @@ import { events } from './events';
 type Category = 'introductions' | 'documentaries' | 'events' | 'questions';
 export type LibraryVideo = {
   id: string; title: string; description: string; category: Category;
-  poster: string; duration?: string;
+  poster: string; duration?: string; detailPath?: string;
   animatedPhilosophers?: boolean;
 } & ({ src: string; youtubeId?: never } | { youtubeId: string; src?: never });
 export function youtubeId(url: string) {

@@ -34,6 +34,8 @@ process.env.QA_GATE_ENABLED = 'true';
 const { getMagazineArticles } = await import('../src/lib/qa-resources.ts');
 const { getEvents } = await import('../src/lib/events.ts');
 const { getQaEditorialPages } = await import('../src/lib/editorial-pages.ts');
+const { getQaStandaloneVideos } = await import('../src/lib/standalone-videos.ts');
+const { applyQaVideoChanges } = await import('../src/lib/qa-video-placement.ts');
 hooks.deregister();
 
 function disableQaProject(t) {
@@ -134,4 +136,38 @@ test('editorial pages pick up only valid QA publications and disappear when with
   entries = [published];
   assert.deepEqual(await getQaEditorialPages(), []);
   assert.equal(fetchPages.mock.callCount(), 2);
+});
+
+test('standalone videos respect QA visibility, withdrawal, and reserved numeric URLs', async t => {
+  const video = {
+    title: 'Video de prueba', titleEn: 'Test video', description: 'Descripción', descriptionEn: '',
+    category: 'events', source: 'youtube:HLHjY3NnX2k', duration: '', poster: '/design/test.jpg',
+  };
+  const row = (slug, payload) => ({ slug, version: 1, updated_at: '2026-12-21T21:00:00+00:00', payload });
+  let entries = [
+    row('solo-pagina', { ...video, showInLibrary: false, standalonePage: true }),
+    row('en-ambos', { ...video, showInLibrary: true, standalonePage: true }),
+    row('video-anterior', video),
+    row('1', { ...video, showInLibrary: false, standalonePage: true }),
+    row('retirado', null),
+  ];
+  const fetchVideos = t.mock.method(globalThis, 'fetch', (_url, input) => {
+    assert.equal(JSON.parse(input.body).p_kind, 'videos');
+    assert.equal(input.cache, 'no-store');
+    return Promise.resolve(Response.json(entries));
+  });
+  assert.deepEqual((await getQaStandaloneVideos()).map(entry => entry.slug), ['solo-pagina', 'en-ambos']);
+  const library = applyQaVideoChanges([], entries, 'en', true);
+  assert.deepEqual(library.map(entry => [entry.id, entry.detailPath]), [
+    ['en-ambos', '/video/en-ambos'], ['video-anterior', undefined],
+  ]);
+  assert.equal(library[0].title, 'Test video');
+  assert.deepEqual(applyQaVideoChanges([], entries, 'es', false).map(entry => entry.id), ['video-anterior']);
+
+  entries = [row('en-ambos', { ...video, standalonePage: false, showInLibrary: true })];
+  assert.deepEqual(await getQaStandaloneVideos(), []);
+  assert.equal(applyQaVideoChanges([], entries, 'es', true)[0].detailPath, undefined);
+  disableQaProject(t);
+  assert.deepEqual(await getQaStandaloneVideos(), []);
+  assert.equal(fetchVideos.mock.callCount(), 2);
 });

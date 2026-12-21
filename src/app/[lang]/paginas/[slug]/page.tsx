@@ -2,7 +2,8 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import PageWrapper from '@/components/layout/PageWrapper';
-import { getQaEditorialPages, QA_MARKETING_ORIGIN } from '@/lib/editorial-pages';
+import { getQaEditorialPages } from '@/lib/editorial-pages';
+import { QA_MARKETING_ORIGIN } from '@/lib/site';
 import { resourceSlug } from '@/lib/qa-resource-contract';
 import { pageMetadata } from '@/lib/seo';
 
