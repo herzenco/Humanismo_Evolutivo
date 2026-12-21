@@ -7,11 +7,23 @@ export interface Event {
   videoUrl?: string;
   imageUrl: string;
   categoryKey: string;
+  managed?: boolean;
+  endDate?: string;
+  imageAlt?: string;
+  registrationUrl?: string;
   gallery?: string[];
   sections?: {
     titleKey: string;
     contentKey: string;
   }[];
+}
+
+export function formatEventDates(event: Pick<Event, 'date' | 'endDate'>, language: 'es' | 'en') {
+  const format = new Intl.DateTimeFormat(language === 'es' ? 'es-MX' : 'en-US', {
+    timeZone: 'UTC', year: 'numeric', month: 'long', day: 'numeric',
+  });
+  const start = new Date(event.date);
+  return event.endDate ? format.formatRange(start, new Date(event.endDate)) : format.format(start);
 }
 
 export const events: Event[] = [

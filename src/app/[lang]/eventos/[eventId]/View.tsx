@@ -2,42 +2,18 @@
 
 import { SMGE_YOUTUBE_ID, youtubeEmbedUrl } from '@/config/home-videos';
 import ExternalPlayer from '@/components/design/ExternalPlayer';
-import { use } from 'react';
 import Link from '@/components/LocalizedLink';
 import { motion } from 'framer-motion';
-import { ArrowLeft, Calendar, MapPin, Play } from 'lucide-react';
-import { events } from '@/data/events';
+import { ArrowLeft, Calendar, MapPin } from 'lucide-react';
+import { formatEventDates, type Event } from '@/data/events';
 import PageWrapper from "@/components/layout/PageWrapper";
 import { useLanguage } from '@/contexts/LanguageContext';
 
-export default function EventDetailPage({ params }: { params: Promise<{ eventId: string }> }) {
-  const { eventId } = use(params);
+export default function EventDetailPage({ event, relatedEvents }: { event: Event; relatedEvents: Event[] }) {
   const { t, language } = useLanguage();
 
-  const event = events.find(e => e.id === eventId);
-
-  if (!event) {
-    return (
-      <PageWrapper>
-        <div className="container mx-auto px-6 py-32 text-center">
-          <h1 className="text-4xl font-heading mb-4">{t('eventos.notFound')}</h1>
-          <Link href="/eventos" className="text-gold hover:underline">
-            {t('eventos.backToEvents')}
-          </Link>
-        </div>
-      </PageWrapper>
-    );
-  }
-
-  const formatDate = (dateString: string) => {
-    const date = new Date(dateString);
-    return date.toLocaleDateString(language === 'es' ? 'es-ES' : 'en-US', {
-      timeZone: 'UTC',
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric'
-    });
-  };
+  const text = event.managed ? (value: string) => value : t;
+  const title = text(event.titleKey);
 
   const getYouTubeEmbedUrl = (url: string) => {
     let videoId = '';
@@ -60,12 +36,7 @@ export default function EventDetailPage({ params }: { params: Promise<{ eventId:
       {/* Hero Section */}
       <section className="relative py-24 md:py-32 bg-gradient-to-br from-navy-dark via-navy to-navy-light text-white overflow-hidden">
         <div className="absolute inset-0">
-          <div
-            className="absolute inset-0 bg-cover bg-center bg-no-repeat opacity-15"
-            style={{
-              backgroundImage: `url('${event.imageUrl}')`
-            }}
-          />
+          <img src={event.imageUrl} alt="" className="absolute inset-0 h-full w-full object-cover opacity-15" />
           <div className="absolute inset-0 bg-gradient-to-t from-navy-dark/95 to-navy-dark/70"></div>
         </div>
 
@@ -85,18 +56,18 @@ export default function EventDetailPage({ params }: { params: Promise<{ eventId:
 
             <div className="mb-6">
               <span className="inline-block px-4 py-2 bg-[#173f2c] text-[#f7db90] rounded-full text-sm font-medium tracking-wider uppercase backdrop-blur-sm">
-                {t(event.categoryKey)}
+                {text(event.categoryKey)}
               </span>
             </div>
 
             <h1 className="font-heading text-4xl md:text-5xl lg:text-6xl font-light mb-6 leading-tight max-w-4xl">
-              {t(event.titleKey)}
+              {title}
             </h1>
 
             <div className="flex flex-wrap items-center gap-6 text-white/90">
               <div className="flex items-center gap-2">
                 <Calendar className="w-5 h-5 text-gold" />
-                <span className="text-lg">{formatDate(event.date)}</span>
+                <span className="text-lg">{formatEventDates(event, language)}</span>
               </div>
               <div className="flex items-center gap-2">
                 <MapPin className="w-5 h-5 text-gold" />
@@ -121,7 +92,7 @@ export default function EventDetailPage({ params }: { params: Promise<{ eventId:
                 className="mb-16"
               >
                 <div className="relative aspect-video rounded-2xl overflow-hidden shadow-2xl bg-navy-dark group">
-                  <ExternalPlayer src={getYouTubeEmbedUrl(event.videoUrl)} title={t(event.titleKey)} provider="YouTube" />
+                  <ExternalPlayer src={getYouTubeEmbedUrl(event.videoUrl)} title={title} provider="YouTube" />
                   <div className="absolute inset-0 bg-gradient-to-t from-navy-dark/20 to-transparent pointer-events-none"></div>
                 </div>
               </motion.div>
@@ -143,8 +114,13 @@ export default function EventDetailPage({ params }: { params: Promise<{ eventId:
                   </h2>
                 </div>
                 <p className="text-[#294535] text-lg leading-relaxed">
-                  {t(event.descriptionKey)}
+                  {text(event.descriptionKey)}
                 </p>
+                {event.registrationUrl && (
+                  <a className="design-button mt-6" href={event.registrationUrl}>
+                    {language === 'es' ? 'Registro' : 'Registration'}
+                  </a>
+                )}
               </div>
 
               {/* Organized Sections */}
@@ -191,7 +167,7 @@ export default function EventDetailPage({ params }: { params: Promise<{ eventId:
                     >
                       <img
                         src={image}
-                        alt={`${t(event.titleKey)} - ${language === 'es' ? 'Imagen' : 'Image'} ${index + 1}`}
+                        alt={`${title} - ${language === 'es' ? 'Imagen' : 'Image'} ${index + 1}`}
                         className="w-full h-full object-cover object-top group-hover:scale-110 transition-transform duration-500"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-navy-dark/40 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
@@ -202,7 +178,7 @@ export default function EventDetailPage({ params }: { params: Promise<{ eventId:
             )}
 
             {/* Related Events */}
-            {events.filter(e => e.id !== event.id).length > 0 && (
+            {relatedEvents.length > 0 && (
               <motion.div
                 initial={{ opacity: 0, y: 30 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -213,10 +189,7 @@ export default function EventDetailPage({ params }: { params: Promise<{ eventId:
                   {t('eventos.moreEvents')}
                 </h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  {events
-                    .filter(e => e.id !== event.id)
-                    .slice(0, 2)
-                    .map((relatedEvent, index) => (
+                  {relatedEvents.map((relatedEvent, index) => (
                       <Link
                         key={relatedEvent.id}
                         href={`/eventos/${relatedEvent.id}`}
@@ -232,20 +205,20 @@ export default function EventDetailPage({ params }: { params: Promise<{ eventId:
                             <div className="w-24 h-24 rounded-lg overflow-hidden flex-shrink-0">
                               <img
                                 src={relatedEvent.imageUrl}
-                                alt={t(relatedEvent.titleKey)}
+                                alt={(relatedEvent.managed ? relatedEvent.titleKey : t(relatedEvent.titleKey))}
                                 className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
                               />
                             </div>
                             <div className="flex-grow">
                               <span className="inline-block px-3 py-1 bg-gold/10 text-[#684a10] rounded-full text-xs font-medium mb-2">
-                                {t(relatedEvent.categoryKey)}
+                                {(relatedEvent.managed ? relatedEvent.categoryKey : t(relatedEvent.categoryKey))}
                               </span>
                               <h4 className="font-heading text-lg text-navy-dark mb-2 group-hover:text-[#684a10] transition-colors line-clamp-2">
-                                {t(relatedEvent.titleKey)}
+                                {(relatedEvent.managed ? relatedEvent.titleKey : t(relatedEvent.titleKey))}
                               </h4>
                               <p className="text-sm text-navy flex items-center gap-2">
                                 <Calendar className="w-4 h-4" />
-                                {formatDate(relatedEvent.date)}
+                                {formatEventDates(relatedEvent, language)}
                               </p>
                             </div>
                           </div>

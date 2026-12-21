@@ -1,7 +1,7 @@
 // The QA marketing site uses the same published payload contract.
 import { z } from "zod";
 
-export const resourceKind = z.enum(["videos", "revista", "clases", "preguntas", "boletin", "libros", "podcasts"]);
+export const resourceKind = z.enum(["videos", "revista", "clases", "preguntas", "boletin", "libros", "podcasts", "eventos"]);
 export type ResourceKind = z.infer<typeof resourceKind>;
 export const resourceSlug = z.string().regex(/^[a-z0-9][a-z0-9-]{0,99}$/);
 
