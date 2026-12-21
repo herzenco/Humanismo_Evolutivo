@@ -6,8 +6,6 @@ import { qaGateEnabled } from '@/lib/qa-gate';
 import { editorialPagePayload, type EditorialPagePayload } from '@/lib/qa-resource-contract';
 import { readQaResources } from '@/lib/qa-resources';
 
-export const QA_MARKETING_ORIGIN = 'https://qa.humanismoevolutivo.com';
-
 type PublishedPage = EditorialPagePayload & { slug: string; updatedAt: string };
 
 export const getQaEditorialPages = cache(async (): Promise<PublishedPage[]> => {
