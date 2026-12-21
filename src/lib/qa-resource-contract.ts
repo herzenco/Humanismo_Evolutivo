@@ -4,6 +4,7 @@ import { z } from "zod";
 export const resourceKind = z.enum(["videos", "revista", "clases", "preguntas", "boletin", "libros", "podcasts", "eventos", "paginas"]);
 export type ResourceKind = z.infer<typeof resourceKind>;
 export const resourceSlug = z.string().regex(/^[a-z0-9][a-z0-9-]{0,99}$/);
+export const standaloneVideoSlug = resourceSlug.refine(slug => !/^\d+$/.test(slug));
 
 const text = (max: number) => z.string().trim().min(1).max(max);
 
@@ -42,7 +43,12 @@ export const videoPayload = z.object({
   source: z.union([z.string().regex(/^youtube:[A-Za-z0-9_-]{11}$/), media]),
   poster: media,
   duration: z.string().trim().max(30),
+  showInLibrary: z.boolean().optional(),
+  standalonePage: z.boolean().optional(),
+  seoTitle: z.string().trim().max(65).optional(),
+  seoDescription: z.string().trim().max(160).optional(),
 }).strict();
+export type QaVideoPayload = z.infer<typeof videoPayload>;
 
 export const articlePayload = z.object({
   title: text(200),
