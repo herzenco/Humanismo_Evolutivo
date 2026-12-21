@@ -4,6 +4,7 @@ import { publishedQuestions, questionPath } from '@/data/questions';
 import { indexablePaths } from '@/lib/indexable-paths';
 import { hreflangLanguages } from '@/lib/release-flags';
 import { absoluteUrl } from '@/lib/site';
+import { getEvents } from '@/lib/events';
 
 function localized(path: string, lastModified?: string): MetadataRoute.Sitemap[number] {
   return {
@@ -14,10 +15,11 @@ function localized(path: string, lastModified?: string): MetadataRoute.Sitemap[n
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [resourceArticles, questionRecords] = await Promise.all([getMagazineArticles(), getQuestions()]);
+  const [resourceArticles, questionRecords, events] = await Promise.all([getMagazineArticles(), getQuestions(), getEvents('es')]);
   const questions = publishedQuestions(questionRecords);
   return [
     ...indexablePaths().map(path => localized(path)),
+    ...events.filter(event => event.managed).map(event => localized(`/eventos/${event.id}`)),
     { url: absoluteUrl('/resources') },
     ...resourceArticles.map(article => ({
       url: absoluteUrl(`/resources/${article.slug}`),
