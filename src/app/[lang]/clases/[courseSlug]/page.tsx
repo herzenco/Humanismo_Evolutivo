@@ -7,7 +7,7 @@ import lessonPlans from '@/data/school-lesson-plans.json';
 import { schoolBreak, schoolCoursePath, schoolTerms } from '@/data/school-calendar-2027';
 import { getSchoolCourses } from '@/lib/qa-resources';
 import { pageMetadata } from '@/lib/seo';
-import { absoluteUrl, isLanguage } from '@/lib/site';
+import { absoluteUrl, educationAccess, isLanguage } from '@/lib/site';
 import styles from '../classes.module.css';
 
 type Props = { params: Promise<{ lang: string; courseSlug: string }> };
@@ -36,6 +36,10 @@ export async function generateMetadata({ params }: Props) {
 export default async function CoursePage({ params }: Props) {
   const { lang, course, preview, path } = await courseData(params);
   const en = lang === 'en';
+  const { url: educationUrl, portalOpen } = educationAccess();
+  const educationLabel = portalOpen
+    ? (en ? 'Go to the education portal' : 'Entrar al portal educativo')
+    : (en ? 'Enroll' : 'Inscribirme');
   const locale = en ? 'en-US' : 'es-MX';
   const weekday = new Intl.DateTimeFormat(locale, { weekday: 'long', timeZone: 'UTC' });
   const date = new Intl.DateTimeFormat(locale, { month: 'long', day: 'numeric', timeZone: 'UTC' });
@@ -66,8 +70,8 @@ export default async function CoursePage({ params }: Props) {
         <p>{teacher}</p>
         {planPending ? <p className={styles.planPending}>{planPending}</p> : null}
         <p>{preview.summary}</p>
-        <a className="design-button design-button-gold" href="https://educacion.humanismoevolutivo.com/">
-          {en ? 'Enroll' : 'Inscribirme'}
+        <a className="design-button design-button-gold" href={educationUrl}>
+          {educationLabel}
         </a>
         {preview.credit ? <p className={styles.courseCredit}>{preview.credit}</p> : null}
       </div>

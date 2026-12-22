@@ -4,6 +4,34 @@ import { createHash, randomBytes } from 'node:crypto';
 import { get } from 'node:http';
 import { setTimeout as delay } from 'node:timers/promises';
 import { QA_PROJECT_ID, QA_SESSION_SECONDS, createQaSession } from '../src/lib/qa-gate.ts';
+import { EN_ENABLED } from '../src/lib/release-flags.ts';
+
+// The gate is selected at runtime. Static pages keep the environment used by next build.
+const builtForQa = process.argv.includes('--qa-build');
+const educationPages = ['/', '/jardines', '/clases', '/clases/humanismo-evolutivo-transpersonal'];
+const educationPaths = EN_ENABLED
+  ? [...educationPages, ...educationPages.map(path => path === '/' ? '/en' : `/en${path}`)]
+  : educationPages;
+
+async function verifyEducationEntry(request, { qa, headers }) {
+  const expectedUrl = qa
+    ? 'https://qa-educacion.humanismoevolutivo.com/auth'
+    : 'https://educacion.humanismoevolutivo.com/';
+  for (const path of educationPaths) {
+    const response = await request(path, { headers });
+    assert.equal(response.status, 200, path);
+    const html = await response.text();
+    const links = [...html.matchAll(/href="(https:\/\/(?:qa-)?educacion\.humanismoevolutivo\.com[^"]*)"/g)];
+    assert.ok(links.length > 0, `${path} has Educación links`);
+    assert.deepEqual([...new Set(links.map(([, url]) => url))], [expectedUrl], path);
+    if (qa) assert.doesNotMatch(html, /Acceso anticipado|lista de espera|Join the waitlist/i, path);
+    if (path === '/') {
+      if (qa) assert.match(html, /Inicia sesión para acceder a tus cursos, materiales y actividades/);
+      else assert.match(html, /Regístrate gratis en la lista de acceso anticipado/);
+    }
+    if (qa && path === '/en') assert.match(html, /Sign in to access your courses, materials, and activities/);
+  }
+}
 
 // Exercises the optimized build, not a mocked proxy or an isolated password helper.
 const password = randomBytes(24).toString('base64url');
@@ -52,6 +80,7 @@ await withServer({},3169,async(request,base)=>{
   assert.equal((await request('/',{headers:{Cookie:renewed}})).status,200);
   const html=await home.text();const asset=html.match(/src="([^" ]*\/_next\/static\/[^" ]+)"/)[1];assert.equal((await request(asset,{headers})).status,200);assert.equal((await request(asset)).status,401);
   assert.equal((await request('/favicon-small.png',{headers})).status,200);
+  if (builtForQa) await verifyEducationEntry(request, { qa: true, headers });
   const logout=await post({logout:'1'});assert.match(logout.headers.get('set-cookie'),/Max-Age=0/);
   const external=await post({password,next:'//evil.test'});assert.equal(new URL(external.headers.get('location')).origin,base);
 });
@@ -59,6 +88,7 @@ await withServer({QA_GATE_PASSWORD_HASH:'',QA_GATE_SECRET:''},3170,async request
 await withServer({VERCEL_PROJECT_ID:'public-project',QA_GATE_ENABLED:'',QA_GATE_PASSWORD_HASH:'',QA_GATE_SECRET:''},3171,async (request,base)=>{
   assert.equal((await request('/')).status,200);
   assert.equal((await request('/qa-access')).status,404);
+  if (!builtForQa) await verifyEducationEntry(request, { qa: false });
   for (const path of ['/', '/api/contact', '/books/yo-soy-nosotros.pdf']) {
     const response = await new Promise((resolve, reject) => {
       get(new URL(path, base), { headers: { Host: 'qa.humanismoevolutivo.com' } }, result => {
@@ -71,4 +101,4 @@ await withServer({VERCEL_PROJECT_ID:'public-project',QA_GATE_ENABLED:'',QA_GATE_
     assert.match(response.headers['cache-control'], /no-store/);
   }
 });
-console.log('Verified: full QA gate, failed/successful unlock, secure cookie, protected files/API/RSC, logout, fail-closed configuration, and unaffected non-QA site.');
+console.log(`Verified: QA gate, protected resources, and Educación links and copy on the ${builtForQa ? 'QA' : 'production'} build.`);

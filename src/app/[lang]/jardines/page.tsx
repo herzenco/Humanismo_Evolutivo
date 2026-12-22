@@ -5,7 +5,7 @@ import { notFound } from 'next/navigation';
 import PageWrapper from '@/components/layout/PageWrapper';
 import { publicCopy } from '@/components/design/publicCopy';
 import { pageMetadata } from '@/lib/seo';
-import { EDUCATION_WAITLIST_URL, isLanguage } from '@/lib/site';
+import { educationAccess, isLanguage } from '@/lib/site';
 import GardenGallery from './GardenGallery';
 import { getGalleryImages } from './gallery-images';
 import styles from './gardens.module.css';
@@ -28,6 +28,7 @@ const copy = {
     parkHistory: 'El terreno se usó primero para extraer materiales de construcción y después como basurero municipal. En 2014, el Patronato Parque Cancún y la CONANP acordaron recuperar el sitio y dedicar la mayor parte del terreno a la conservación. El parque abrió oficialmente en abril de 2023.',
     parkVisitButton: 'Visita el parque',
     parkVisitLink: 'Información para tu visita',
+    portal: 'Entrar al portal educativo',
   },
   en: {
     title: 'The gardens of Parque Cancún',
@@ -40,6 +41,7 @@ const copy = {
     parkHistory: 'The land was first used to extract construction material and later served as the municipal dump. In 2014, the Parque Cancún board and Mexico’s National Commission of Protected Natural Areas agreed to restore the site and set aside most of the land for conservation. The park officially opened in April 2023.',
     parkVisitButton: 'Visit the park',
     parkVisitLink: 'Visitor information',
+    portal: 'Go to the education portal',
   },
 };
 
@@ -55,6 +57,7 @@ export default async function GardensPage({ params }: Props) {
   const { lang } = await params;
   if (!isLanguage(lang)) notFound();
   const text = copy[lang];
+  const { url: educationUrl, portalOpen } = educationAccess();
   const galleryImages = getGalleryImages(lang);
   const tx = (value: string) => lang === 'en' ? publicCopy[value] ?? value : value;
   const descriptions = {
@@ -176,8 +179,8 @@ export default async function GardensPage({ params }: Props) {
         <a className="design-button" href="https://www.parquecancun.org/visita/">
           {text.parkVisitButton}<ArrowUpRight size={17} aria-hidden="true" />
         </a>
-        <a className="design-button design-button-outline" href={EDUCATION_WAITLIST_URL}>
-          Acceso anticipado<ArrowUpRight size={17} aria-hidden="true" />
+        <a className="design-button design-button-outline" href={educationUrl}>
+          {portalOpen ? text.portal : 'Acceso anticipado'}<ArrowUpRight size={17} aria-hidden="true" />
         </a>
       </div>
       <div className={styles.parkLinks}>

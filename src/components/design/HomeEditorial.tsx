@@ -1,6 +1,6 @@
 'use client';
 
-import { EDUCATION_WAITLIST_URL } from '@/lib/site';
+import { useEducationAccess } from '@/components/layout/EducationAccess';
 
 import { useTx } from '@/components/design/useTx';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -19,6 +19,19 @@ import { PhilosopherDisclaimer } from '@/components/design/PhilosopherDisclaimer
 export default function HomeEditorial() {
   const tx = useTx();
   const { language, t } = useLanguage();
+  const { url: educationUrl, portalOpen } = useEducationAccess();
+  const educationCopy = language === 'es' ? {
+    enter: 'Entrar al portal educativo',
+    community: 'Entra al portal educativo y participa en Amigos que Evolucionan.',
+    courses: 'Inicia sesión para acceder a tus cursos, materiales y actividades.',
+    waitlist: 'Inscríbete en la lista de espera para recibir noticias sobre el acceso al Portal educativo.',
+  } : {
+    enter: 'Go to the education portal',
+    community: 'Enter the education portal and take part in Amigos que Evolucionan.',
+    courses: 'Sign in to access your courses, materials, and activities.',
+    waitlist: 'Join the waitlist to receive updates about access to the Education portal.',
+  };
+  const educationLabel = portalOpen ? educationCopy.enter : 'Acceso anticipado';
   const philosophersVideoTrigger = useRef<HTMLButtonElement>(null);
   function openPhilosophersVideo(event: MouseEvent<HTMLAnchorElement>) {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -52,8 +65,8 @@ export default function HomeEditorial() {
 {tx("Un viaje de conciencia para entender quiénes somos, de dónde venimos y hacia dónde vamos, conectando ciencia, espíritu y humanidad.")}
 </p>
 <div className="he-152d372b7 he-row">
-<Link href={EDUCATION_WAITLIST_URL} prefetch={false} className="he-21e3a953a he-row">
-Acceso anticipado
+<Link href={educationUrl} prefetch={false} className="he-21e3a953a he-row">
+{educationLabel}
 <ArrowUpRight size={18} aria-hidden="true" />
 </Link>
 <Link href="/libros" prefetch={false} className="he-b9cc09976 he-row">
@@ -430,22 +443,20 @@ Acceso anticipado
 {tx("Conoce, comparte y forma parte de un mundo más consciente, solidario y humano.")}
 </p>
 <p className="he-9645b261d">
-{language === 'es'
-  ? 'Inscríbete en la lista de espera para recibir noticias sobre el acceso al Portal educativo.'
-  : 'Join the waitlist to receive updates about access to the Education portal.'}
+{portalOpen ? educationCopy.community : educationCopy.waitlist}
 </p>
 <div className="he-e8e21757e he-row">
-<Link href={EDUCATION_WAITLIST_URL} prefetch={false} className="he-e002036e7 he-row">
-{tx("Únete al club\n")}
+<Link href={educationUrl} prefetch={false} className="he-e002036e7 he-row">
+{portalOpen ? educationCopy.enter : tx("Únete al club\n")}
 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
 <path d="M5 12h14M13 6l6 6-6 6">
 
 </path>
 </svg>
 </Link>
-<Link href={EDUCATION_WAITLIST_URL} prefetch={false} className="he-a42476497 he-row">
+{!portalOpen && <Link href={educationUrl} prefetch={false} className="he-a42476497 he-row">
 Acceso anticipado
-</Link>
+</Link>}
 </div>
 </div>
 <div className="he-84988341f">
@@ -926,10 +937,10 @@ Acceso anticipado
 {tx("Portal educativo")}
 </h2>
 <p className="he-6b5165f1c">
-Regístrate gratis en la lista de acceso anticipado
+{portalOpen ? educationCopy.courses : 'Regístrate gratis en la lista de acceso anticipado'}
 </p>
-<Link href={EDUCATION_WAITLIST_URL} prefetch={false} className="he-c01a194ae he-row">
-Acceso anticipado
+<Link href={educationUrl} prefetch={false} className="he-c01a194ae he-row">
+{educationLabel}
 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
 <path d="M5 12h14M13 6l6 6-6 6">
 

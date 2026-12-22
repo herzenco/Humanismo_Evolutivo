@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { ChevronDown, GraduationCap, Menu, Search, Shield, X } from 'lucide-react';
 import Link from '@/components/LocalizedLink';
-import { EDUCATION_WAITLIST_URL, unlocalizedPath } from '@/lib/site';
+import { unlocalizedPath } from '@/lib/site';
 import { LanguageToggle } from '@/components/ui/language-toggle';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useAdmin } from '@/hooks/useAdmin';
@@ -48,7 +48,7 @@ function ResourcesNavigation({ onNavigate }: { onNavigate?: () => void }) {
   </details>;
 }
 
-export default function Header() {
+export default function Header({ educationUrl }: { educationUrl: string }) {
   const [open, setOpen] = useState(false);
   const pathname = unlocalizedPath(usePathname());
   const { t, language } = useLanguage();
@@ -83,7 +83,7 @@ export default function Header() {
       <div className="site-header-actions">
         <Link className="site-icon-button" href="/buscar" aria-label={language === 'es' ? 'Buscar' : 'Search'}><Search size={19} /></Link>
         {EN_ENABLED ? <LanguageToggle /> : null}
-        {<Link href={EDUCATION_WAITLIST_URL} aria-label="Portal educativo" className="site-portal-button"><GraduationCap size={19} /><span>{language === 'es' ? 'Portal educativo' : 'Education portal'}</span></Link>}
+        {<Link href={educationUrl} aria-label="Portal educativo" className="site-portal-button"><GraduationCap size={19} /><span>{language === 'es' ? 'Portal educativo' : 'Education portal'}</span></Link>}
         {isAdmin ? <Link className="site-icon-button" href="/admin" aria-label="Administración"><Shield size={18} /></Link> : null}
         <button ref={toggle} className="site-icon-button site-menu-toggle" type="button" aria-expanded={open} aria-controls="site-mobile-nav" aria-label={open ? 'Cerrar menú' : 'Abrir menú'} onClick={() => setOpen(value => !value)}>{open ? <X /> : <Menu />}</button>
       </div>
@@ -92,7 +92,7 @@ export default function Header() {
       <Link className="site-mobile-search" href="/buscar" onClick={() => setOpen(false)}><Search size={19} aria-hidden="true" />{language === 'es' ? 'Buscar' : 'Search'}</Link>
       {links.map(([label, href]) => <Link key={href} href={href} aria-current={pathname === href ? 'page' : undefined} onClick={() => setOpen(false)}>{label}</Link>)}
       <ResourcesNavigation onNavigate={() => setOpen(false)} />
-      {<Link href={EDUCATION_WAITLIST_URL} onClick={() => setOpen(false)}><GraduationCap size={19} />{language === 'es' ? 'Portal educativo' : 'Education portal'}</Link>}
+      {<Link href={educationUrl} onClick={() => setOpen(false)}><GraduationCap size={19} />{language === 'es' ? 'Portal educativo' : 'Education portal'}</Link>}
     </nav> : null}
   </header>;
 }
