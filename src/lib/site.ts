@@ -3,7 +3,7 @@ import { qaGateEnabled } from './qa-enabled.ts';
 export const SITE_URL = 'https://humanismoevolutivo.com';
 export const QA_MARKETING_ORIGIN = 'https://qa.humanismoevolutivo.com';
 export const EDUCATION_WAITLIST_URL = 'https://educacion.humanismoevolutivo.com/';
-export const QA_EDUCATION_WAITLIST_URL = 'https://qa-educacion.humanismoevolutivo.com/';
+export const QA_EDUCATION_SIGN_IN_URL = 'https://qa-educacion.humanismoevolutivo.com/auth';
 export const SITE_NAME = 'Humanismo Evolutivo';
 export type Language = 'es' | 'en';
 export const languages: Language[] = ['es', 'en'];
@@ -21,8 +21,12 @@ export function localizedPath(path: string, language: Language) {
 export function siteOrigin(env: Record<string, string | undefined> = process.env) {
   return qaGateEnabled(env) ? QA_MARKETING_ORIGIN : SITE_URL;
 }
-export function educationWaitlistUrl(env: Record<string, string | undefined> = process.env) {
-  return qaGateEnabled(env) ? QA_EDUCATION_WAITLIST_URL : EDUCATION_WAITLIST_URL;
+export function educationAccess(env: Record<string, string | undefined> = process.env) {
+  const portalOpen = qaGateEnabled(env);
+  return {
+    portalOpen,
+    url: portalOpen ? QA_EDUCATION_SIGN_IN_URL : EDUCATION_WAITLIST_URL,
+  };
 }
 export function absoluteUrl(path: string, language: Language = 'es') {
   return new URL(localizedPath(path, language), siteOrigin()).href.replace(/\/$/, '');

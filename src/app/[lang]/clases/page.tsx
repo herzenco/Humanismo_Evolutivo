@@ -6,7 +6,7 @@ import JsonLd from '@/components/seo/JsonLd';
 import PageWrapper from '@/components/layout/PageWrapper';
 import { schoolBreak, schoolCoursePath, schoolHolidays, schoolTerms, schoolYearSessions } from '@/data/school-calendar-2027';
 import { pageMetadata } from '@/lib/seo';
-import { absoluteUrl, educationWaitlistUrl, isLanguage } from '@/lib/site';
+import { absoluteUrl, educationAccess, isLanguage } from '@/lib/site';
 import styles from './classes.module.css';
 
 import { getSchoolCourses } from '@/lib/qa-resources';
@@ -152,7 +152,7 @@ export default async function ClassesPage({ params }: Props) {
       </ul>
       <div className="design-actions">
         <Link className="design-button design-button-outline" href="/contacto">{text.contact}</Link>
-        <a className="design-button design-button-gold" href={educationWaitlistUrl()}>
+        <a className="design-button design-button-gold" href={educationAccess().url}>
           <GraduationCap size={19} aria-hidden="true" />{text.portal}
         </a>
       </div>

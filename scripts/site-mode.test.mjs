@@ -2,11 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   EDUCATION_WAITLIST_URL,
-  QA_EDUCATION_WAITLIST_URL,
   QA_MARKETING_ORIGIN,
   SITE_URL,
   absoluteUrl,
-  educationWaitlistUrl,
+  educationAccess,
   siteOrigin,
 } from '../src/lib/site.ts';
 import { formatCalendarDate } from '../src/lib/format-date.ts';
@@ -15,16 +14,18 @@ import { QA_PROJECT_ID } from '../src/lib/qa-enabled.ts';
 test('production origins stay on the public hosts when the QA gate is off', () => {
   const env = { VERCEL_PROJECT_ID: 'public-production-project' };
   assert.equal(siteOrigin(env), SITE_URL);
-  assert.equal(educationWaitlistUrl(env), EDUCATION_WAITLIST_URL);
+  assert.deepEqual(educationAccess(env), { portalOpen: false, url: EDUCATION_WAITLIST_URL });
+  assert.deepEqual(educationAccess({}), educationAccess(env));
   assert.equal(SITE_URL, 'https://humanismoevolutivo.com');
   assert.equal(EDUCATION_WAITLIST_URL, 'https://educacion.humanismoevolutivo.com/');
 });
 
 test('QA origins switch when the existing QA gate is on', () => {
   assert.equal(siteOrigin({ QA_GATE_ENABLED: 'true' }), QA_MARKETING_ORIGIN);
-  assert.equal(educationWaitlistUrl({ QA_GATE_ENABLED: 'true' }), QA_EDUCATION_WAITLIST_URL);
+  const signIn = { portalOpen: true, url: 'https://qa-educacion.humanismoevolutivo.com/auth' };
+  assert.deepEqual(educationAccess({ QA_GATE_ENABLED: 'true' }), signIn);
   assert.equal(siteOrigin({ VERCEL_PROJECT_ID: QA_PROJECT_ID }), 'https://qa.humanismoevolutivo.com');
-  assert.equal(educationWaitlistUrl({ VERCEL_PROJECT_ID: QA_PROJECT_ID }), 'https://qa-educacion.humanismoevolutivo.com/');
+  assert.deepEqual(educationAccess({ VERCEL_PROJECT_ID: QA_PROJECT_ID }), signIn);
   assert.equal(siteOrigin({ QA_GATE_ENABLED: 'false' }), SITE_URL);
 });
 
