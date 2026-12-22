@@ -5,7 +5,7 @@ import { notFound } from 'next/navigation';
 import PageWrapper from '@/components/layout/PageWrapper';
 import { publicCopy } from '@/components/design/publicCopy';
 import { pageMetadata } from '@/lib/seo';
-import { EDUCATION_WAITLIST_URL, isLanguage } from '@/lib/site';
+import { educationWaitlistUrl, isLanguage } from '@/lib/site';
 import GardenGallery from './GardenGallery';
 import { getGalleryImages } from './gallery-images';
 import styles from './gardens.module.css';
@@ -176,7 +176,7 @@ export default async function GardensPage({ params }: Props) {
         <a className="design-button" href="https://www.parquecancun.org/visita/">
           {text.parkVisitButton}<ArrowUpRight size={17} aria-hidden="true" />
         </a>
-        <a className="design-button design-button-outline" href={EDUCATION_WAITLIST_URL}>
+        <a className="design-button design-button-outline" href={educationWaitlistUrl()}>
           Acceso anticipado<ArrowUpRight size={17} aria-hidden="true" />
         </a>
       </div>

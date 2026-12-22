@@ -1,13 +1,10 @@
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
+import { QA_PROJECT_ID, qaGateEnabled } from './qa-enabled.ts';
 
-export const QA_PROJECT_ID = 'prj_54xZriv1qBcJTuNqy8nLoSSB04u1';
+export { QA_PROJECT_ID, qaGateEnabled };
 export const QA_SESSION_SECONDS = 30 * 24 * 60 * 60;
 export const QA_COOKIE = '__Host-qa-access';
 export type QaGateConfig = { passwordHash: string; secret: string };
-
-export function qaGateEnabled(env: Record<string, string | undefined> = process.env) {
-  return env.VERCEL_PROJECT_ID === QA_PROJECT_ID || env.QA_GATE_ENABLED === 'true';
-}
 
 export function qaGateConfig(env: Record<string, string | undefined> = process.env): QaGateConfig {
   const passwordHash = env.QA_GATE_PASSWORD_HASH ?? '';

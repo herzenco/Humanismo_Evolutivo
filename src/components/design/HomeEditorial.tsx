@@ -1,6 +1,6 @@
 'use client';
 
-import { EDUCATION_WAITLIST_URL } from '@/lib/site';
+import { useEducationOrigin } from '@/components/layout/EducationOrigin';
 
 import { useTx } from '@/components/design/useTx';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -19,6 +19,7 @@ import { PhilosopherDisclaimer } from '@/components/design/PhilosopherDisclaimer
 export default function HomeEditorial() {
   const tx = useTx();
   const { language, t } = useLanguage();
+  const educationUrl = useEducationOrigin();
   const philosophersVideoTrigger = useRef<HTMLButtonElement>(null);
   function openPhilosophersVideo(event: MouseEvent<HTMLAnchorElement>) {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -52,7 +53,7 @@ export default function HomeEditorial() {
 {tx("Un viaje de conciencia para entender quiénes somos, de dónde venimos y hacia dónde vamos, conectando ciencia, espíritu y humanidad.")}
 </p>
 <div className="he-152d372b7 he-row">
-<Link href={EDUCATION_WAITLIST_URL} prefetch={false} className="he-21e3a953a he-row">
+<Link href={educationUrl} prefetch={false} className="he-21e3a953a he-row">
 Acceso anticipado
 <ArrowUpRight size={18} aria-hidden="true" />
 </Link>
@@ -435,7 +436,7 @@ Acceso anticipado
   : 'Join the waitlist to receive updates about access to the Education portal.'}
 </p>
 <div className="he-e8e21757e he-row">
-<Link href={EDUCATION_WAITLIST_URL} prefetch={false} className="he-e002036e7 he-row">
+<Link href={educationUrl} prefetch={false} className="he-e002036e7 he-row">
 {tx("Únete al club\n")}
 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
 <path d="M5 12h14M13 6l6 6-6 6">
@@ -443,7 +444,7 @@ Acceso anticipado
 </path>
 </svg>
 </Link>
-<Link href={EDUCATION_WAITLIST_URL} prefetch={false} className="he-a42476497 he-row">
+<Link href={educationUrl} prefetch={false} className="he-a42476497 he-row">
 Acceso anticipado
 </Link>
 </div>
@@ -928,7 +929,7 @@ Acceso anticipado
 <p className="he-6b5165f1c">
 Regístrate gratis en la lista de acceso anticipado
 </p>
-<Link href={EDUCATION_WAITLIST_URL} prefetch={false} className="he-c01a194ae he-row">
+<Link href={educationUrl} prefetch={false} className="he-c01a194ae he-row">
 Acceso anticipado
 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
 <path d="M5 12h14M13 6l6 6-6 6">

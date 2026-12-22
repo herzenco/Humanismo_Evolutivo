@@ -2,6 +2,7 @@ import ExternalPlayer from '@/components/design/ExternalPlayer';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { isLanguage, absoluteUrl, SITE_URL, type Language } from '@/lib/site';
+import { formatCalendarDate } from '@/lib/format-date';
 import { pageMetadata } from '@/lib/seo';
 import JsonLd from '@/components/seo/JsonLd';
 import { contentDictionary } from '@/lib/content';
@@ -166,7 +167,7 @@ export default async function PodcastDetailPage({
             <div className="flex flex-wrap items-center gap-6 text-white/80 mb-8">
               <div className="flex items-center gap-2">
                 <Calendar size={18} />
-                {new Date(episode.date).toLocaleDateString(language === 'es' ? 'es-ES' : 'en-US', { timeZone: 'UTC' })}
+                {formatCalendarDate(episode.date, language, {})}
               </div>
               <div className="flex items-center gap-2">
                 <Clock size={18} />

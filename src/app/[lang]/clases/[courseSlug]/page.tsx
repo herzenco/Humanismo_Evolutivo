@@ -7,7 +7,7 @@ import lessonPlans from '@/data/school-lesson-plans.json';
 import { schoolBreak, schoolCoursePath, schoolTerms } from '@/data/school-calendar-2027';
 import { getSchoolCourses } from '@/lib/qa-resources';
 import { pageMetadata } from '@/lib/seo';
-import { absoluteUrl, isLanguage } from '@/lib/site';
+import { absoluteUrl, educationWaitlistUrl, isLanguage } from '@/lib/site';
 import styles from '../classes.module.css';
 
 type Props = { params: Promise<{ lang: string; courseSlug: string }> };
@@ -66,7 +66,7 @@ export default async function CoursePage({ params }: Props) {
         <p>{teacher}</p>
         {planPending ? <p className={styles.planPending}>{planPending}</p> : null}
         <p>{preview.summary}</p>
-        <a className="design-button design-button-gold" href="https://educacion.humanismoevolutivo.com/">
+        <a className="design-button design-button-gold" href={educationWaitlistUrl()}>
           {en ? 'Enroll' : 'Inscribirme'}
         </a>
         {preview.credit ? <p className={styles.courseCredit}>{preview.credit}</p> : null}
