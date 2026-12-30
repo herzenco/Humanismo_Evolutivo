@@ -1,10 +1,10 @@
 name: Promotion policy
 on:
-  pull_request_target:
+  pull_request:
     branches: [dev, qa, main]
     types: [opened, synchronize, reopened, edited, ready_for_review]
-permissions:
-  contents: read
+# Solo se consulta la información del evento. No se necesitan permisos del token.
+permissions: {}
 jobs:
   promotion-policy:
     name: Promotion policy
