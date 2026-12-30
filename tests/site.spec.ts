@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { books } from '../src/data/books';
 import { isMinorsCourse, schoolCourses, schoolYearSessions } from '../src/data/school-calendar-2027';
@@ -158,8 +158,27 @@ test('garden visit and course details use confirmed information', async ({ page 
   await expect(page.locator('#portal a[href="/clases"]')).toHaveText('Cursos de Filosofía y Antropología en Cancún');
 });
 
-test('first visit opens the welcome video, and Escape restores focus before the next visit', async ({ page }) => {
+// The load event can precede React hydration. Advance the clock only after
+// the overlay has checked the actual storage key on this document.
+async function installWelcomeClock(page: Page) {
   await page.clock.install();
+  await page.addInitScript((key) => {
+    const getItem = Storage.prototype.getItem;
+    Storage.prototype.getItem = function (name) {
+      const value = getItem.call(this, name);
+      if (name === key && this === localStorage) document.documentElement.dataset.welcomeChecked = 'true';
+      return value;
+    };
+  }, `welcomeVideoSeen:${homeVideos.philosophers.id}`);
+}
+
+async function advanceWelcomeClock(page: Page) {
+  await expect(page.locator('html')).toHaveAttribute('data-welcome-checked', 'true');
+  await page.clock.fastForward(5100);
+}
+
+test('first visit opens the welcome video, and Escape restores focus before the next visit', async ({ page }) => {
+  await installWelcomeClock(page);
   await page.goto('/');
   await page.keyboard.press('Tab');
   const skipLink = page.getByRole('link', { name: /saltar/i });
@@ -167,7 +186,7 @@ test('first visit opens the welcome video, and Escape restores focus before the 
 
   const dialog = page.getByRole('dialog', { name: 'Conoce a los tres filósofos' });
   await expect(dialog).toHaveCount(0);
-  await page.clock.fastForward(5_000);
+  await advanceWelcomeClock(page);
   await expect(dialog).toBeVisible();
   const close = dialog.getByRole('button', { name: 'Cerrar' });
   await expect(close).toBeVisible();
@@ -190,16 +209,16 @@ test('first visit opens the welcome video, and Escape restores focus before the 
   await expect(dialog).toHaveCount(0);
   await expect(skipLink).toBeFocused();
   await page.reload();
-  await page.clock.fastForward(5_001);
+  await advanceWelcomeClock(page);
   await expect(dialog).toHaveCount(0);
 });
 
 test('mobile welcome ends automatically and can be replayed from Sobre el autor', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 680 });
-  await page.clock.install();
+  await installWelcomeClock(page);
   await page.goto('/autor');
   const dialog = page.getByRole('dialog', { name: 'Conoce a los tres filósofos' });
-  await page.clock.fastForward(5100);
+  await advanceWelcomeClock(page);
   await expect(dialog).toBeVisible();
   if (homeVideos.philosophers.youtubeId) {
     await page.route('https://www.youtube.com/iframe_api', route => route.fulfill({
@@ -220,7 +239,7 @@ test('mobile welcome ends automatically and can be replayed from Sobre el autor'
   await dialog.getByRole('button', { name: 'Cerrar' }).click();
   await expect(dialog).toHaveCount(0);
   await page.goto('/');
-  await page.clock.fastForward(5100);
+  await advanceWelcomeClock(page);
   await expect(dialog).toHaveCount(0);
 });
 
