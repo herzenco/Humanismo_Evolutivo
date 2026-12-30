@@ -58,6 +58,12 @@ test('legal pages publish the confirmed data and retain the supplied Spanish wor
   assert.match(simplified, /Última actualización: 30 de noviembre del 2026\./);
   assert.match(simplified, /Aviso de Privacidad Integral/);
   assert.match(terms, /Última actualización: noviembre de 2026/);
+  assert.match(integral, /Registro en nuestra base de datos/);
+  assert.match(simplified, /Registro en nuestra base de datos/);
+  assert.doesNotMatch(integral, /Registro en nuestra base datos/);
+  assert.doesNotMatch(simplified, /Registro en nuestra base datos/);
+  assert.match(terms, /11\. Contacto/);
+  assert.doesNotMatch(terms, /11\.Contacto/);
   assert.match(terms, /propiedad de Humanismo Evolutivo, A\.C\./);
   assert.match(terms, /pleno y expreso consentimiento/);
   assert.match(terms, /ya sea en forma total o parcial/);

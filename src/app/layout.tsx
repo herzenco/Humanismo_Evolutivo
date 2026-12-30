@@ -1,5 +1,7 @@
 import { Analytics } from '@vercel/analytics/next';
 import { qaGateEnabled } from '@/lib/qa-gate';
+import { educationAccess } from '@/lib/site';
+import { EducationAccessProvider } from '@/components/layout/EducationAccess';
 import type { Metadata } from 'next';
 import './fonts.css';
 import './globals.css';
@@ -66,8 +68,10 @@ export default async function RootLayout({
     <html lang="es" className="scroll-smooth">
       <body className="min-h-screen antialiased">
         <Providers language="es" content={content} images={images} series={series}>
-          <HtmlLang />
-          {children}
+          <EducationAccessProvider access={educationAccess()}>
+            <HtmlLang />
+            {children}
+          </EducationAccessProvider>
         </Providers>
         <Analytics />
       </body>

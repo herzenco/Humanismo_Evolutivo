@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo } from 'react';
 import { localizedPath } from '@/lib/site';
+import { formatCalendarDate } from '@/lib/format-date';
 import Link from '@/components/LocalizedLink';
 import { motion } from 'framer-motion';
 import { Search as SearchIcon, BookOpen, Headphones, Video } from 'lucide-react';
@@ -286,7 +287,7 @@ export default function SearchPage({ query }: { query: string }) {
                           </p>
                           <div className="flex items-center justify-between text-xs text-navy-light">
                             <span>{podcast.duration}</span>
-                            <span>{new Date(podcast.date).toLocaleDateString(language)}</span>
+                            <span>{formatCalendarDate(podcast.date, language, {})}</span>
                           </div>
                         </div>
                       </Link>
@@ -329,7 +330,7 @@ export default function SearchPage({ query }: { query: string }) {
                           </p>
                           <div className="flex items-center justify-between text-xs text-navy-light">
                             <span>{video.duration}</span>
-                            <span>{new Date(video.date).toLocaleDateString(language)}</span>
+                            <span>{formatCalendarDate(video.date, language, {})}</span>
                           </div>
                         </div>
                       </Link>

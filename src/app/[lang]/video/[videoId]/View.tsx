@@ -13,6 +13,7 @@ import PageWrapper from "@/components/layout/PageWrapper";
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { formatCalendarDate } from '@/lib/format-date';
 
 export default function VideoDetailPage({ params }: { params: Promise<{ videoId: string }> }) {
   const { videoId } = use(params);
@@ -69,11 +70,7 @@ export default function VideoDetailPage({ params }: { params: Promise<{ videoId:
             <div className="flex items-center gap-6 text-white/80 mb-8">
               <span>{video.duration}</span>
               <span>•</span>
-              <span>{new Date(video.date).toLocaleDateString('es-ES', {
-                year: 'numeric',
-                month: 'long',
-                day: 'numeric'
-              })}</span>
+              <span>{formatCalendarDate(video.date, language)}</span>
             </div>
 
             <Button
