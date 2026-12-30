@@ -26,7 +26,6 @@ const SPANISH_ROOTS = new Set([
   'aviso-de-privacidad',
   'terminos',
   'buscar',
-  'chatbot',
   'video',
   '51preguntas',
   'resources',

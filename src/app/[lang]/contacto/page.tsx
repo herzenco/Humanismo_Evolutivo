@@ -18,6 +18,6 @@ export default async function Page({ params }: { params: Promise<{ lang: string 
   if (!isLanguage(lang)) notFound();
   return <>
     <WebPageJsonLd {...pageDetails(lang)} />
-    <View phone={process.env.CONTACT_PUBLIC_PHONE?.trim()} />
+    <View />
   </>;
 }

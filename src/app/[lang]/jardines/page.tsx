@@ -5,7 +5,7 @@ import { notFound } from 'next/navigation';
 import PageWrapper from '@/components/layout/PageWrapper';
 import { publicCopy } from '@/components/design/publicCopy';
 import { pageMetadata } from '@/lib/seo';
-import { educationAccess, isLanguage } from '@/lib/site';
+import { educationAccess, GARDEN_VISIT, isLanguage } from '@/lib/site';
 import GardenGallery from './GardenGallery';
 import { getGalleryImages } from './gallery-images';
 import styles from './gardens.module.css';
@@ -175,12 +175,20 @@ export default async function GardensPage({ params }: Props) {
         <p>{text.parkOverview}</p>
         <p>{text.parkHistory}</p>
       </div>
+    </section>
+    <section className={`design-content-width ${styles.parkSection}`} aria-labelledby="visita">
+      <div className="design-section-heading"><h2 id="visita">Visita</h2></div>
+      <div className={styles.parkStory}>
+        <p><strong>Ubicación:</strong> {GARDEN_VISIT.location}</p>
+        {GARDEN_VISIT.hours && <p><strong>Horario:</strong> {GARDEN_VISIT.hours}</p>}
+        {GARDEN_VISIT.access && <p><strong>Acceso:</strong> {GARDEN_VISIT.access}</p>}
+      </div>
       <div className={`design-actions ${styles.parkActions}`}>
         <a className="design-button" href="https://www.parquecancun.org/visita/">
           {text.parkVisitButton}<ArrowUpRight size={17} aria-hidden="true" />
         </a>
         <a className="design-button design-button-outline" href={educationUrl}>
-          {portalOpen ? text.portal : 'Acceso anticipado'}<ArrowUpRight size={17} aria-hidden="true" />
+          {portalOpen ? text.portal : 'Inscribirme en la lista de espera del Portal Educativo'}<ArrowUpRight size={17} aria-hidden="true" />
         </a>
       </div>
       <div className={styles.parkLinks}>

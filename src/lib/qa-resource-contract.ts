@@ -126,6 +126,7 @@ const paragraphs = z.array(text(16000)).max(150);
 export const bookPayload = z.object({
   title: text(250), subtitle: z.string().max(500), author: text(200),
   image: media, coverImage: media,
+  registro: z.string().trim().max(120).optional(),
   year: z.string().max(30), pages: z.string().max(30), excerpt: text(2500),
   description: paragraphs, keywords: z.array(text(150)).max(40),
   prologue: paragraphs, summary: paragraphs,

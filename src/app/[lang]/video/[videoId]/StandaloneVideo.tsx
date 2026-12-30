@@ -15,7 +15,7 @@ const labels = {
 
 export default function StandaloneVideo({ video, language }: { video: QaStandaloneVideo; language: Language }) {
   const { title, description } = qaVideoCopy(video, language);
-  const playback = qaVideoSource(video.source);
+  const playback = qaVideoSource(video.source, video.slug);
   return (
     <PageWrapper>
       <article>

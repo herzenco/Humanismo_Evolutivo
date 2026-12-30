@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import MediaHero, { mediaDescription } from '@/components/design/MediaHero';
 import VideoLibrary from '@/components/design/VideoLibrary';
 import PageWrapper from '@/components/layout/PageWrapper';
+import { questionPlayback } from '@/config/youtube';
 import { publishedQuestions } from '@/data/questions';
 import { videoDuration, type LibraryVideo } from '@/data/video-library';
 import { pageMetadata } from '@/lib/seo';
@@ -26,6 +27,12 @@ export default async function VideosPage({ params }: Props) {
   const questionVideos = publishedQuestions(questions).flatMap((question): LibraryVideo[] => {
     const videos = question.videos ?? [];
     const title = lang === 'en' ? englishTitles.get(question.number) ?? question.title : question.title;
+    const mapped = questionPlayback(question.number);
+    if (mapped) return [{
+      id: `pregunta_${question.number}`, title, description: question.description,
+      category: 'questions', animatedPhilosophers: true, ...mapped,
+      duration: videos[0] && videoDuration(videos[0].durationSeconds),
+    }];
     return videos.map(video => ({
       id: `question-${question.number}-${video.src}`,
       title: videos.length > 1 ? `${title} · ${video.label}` : title,

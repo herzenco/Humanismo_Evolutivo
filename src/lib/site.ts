@@ -4,6 +4,15 @@ export const SITE_URL = 'https://humanismoevolutivo.com';
 export const QA_MARKETING_ORIGIN = 'https://qa.humanismoevolutivo.com';
 export const EDUCATION_WAITLIST_URL = 'https://educacion.humanismoevolutivo.com/';
 export const QA_EDUCATION_SIGN_IN_URL = 'https://qa-educacion.humanismoevolutivo.com/auth';
+export const CONTACT_PHONE = '+52 998 404 3755';
+export const CONTACT_WHATSAPP = 'https://wa.me/529984043755';
+export const GARDEN_LOCATION = 'Jardín de la Filosofía, Parque Cancún';
+export const GARDEN_VISIT = {
+  location: 'Parque Cancún, Área de Protección de Flora y Fauna Manglares de Nichupté',
+  hours: '',
+  access: 'Entrada gratuita',
+};
+export const COURSE_TITLE = 'Cursos de Filosofía y Antropología en Cancún';
 export const SITE_NAME = 'Humanismo Evolutivo';
 export type Language = 'es' | 'en';
 export const languages: Language[] = ['es', 'en'];

@@ -16,6 +16,8 @@ function localized(path: string, lastModified?: string): MetadataRoute.Sitemap[n
   };
 }
 
+export const dynamic = 'force-dynamic';
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [resourceArticles, questionRecords, events, pages, videos] = await Promise.all([
     getMagazineArticles(), getQuestions(), getEvents('es'), getQaEditorialPages(), getQaStandaloneVideos(),

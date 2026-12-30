@@ -8,7 +8,8 @@ import { EN_ENABLED } from '../src/lib/release-flags.ts';
 
 // The gate is selected at runtime. Static pages keep the environment used by next build.
 const builtForQa = process.argv.includes('--qa-build');
-const educationPages = ['/', '/jardines', '/clases', '/clases/humanismo-evolutivo-transpersonal'];
+const minorsPages = ['/clases/filosofia-para-ninos', '/clases/identidad-y-civismo', '/clases/lectura-para-ninos'];
+const educationPages = ['/', '/jardines', '/clases', '/clases/humanismo-evolutivo-transpersonal', ...minorsPages];
 const educationPaths = EN_ENABLED
   ? [...educationPages, ...educationPages.map(path => path === '/' ? '/en' : `/en${path}`)]
   : educationPages;
@@ -24,7 +25,13 @@ async function verifyEducationEntry(request, { qa, headers }) {
     const links = [...html.matchAll(/href="(https:\/\/(?:qa-)?educacion\.humanismoevolutivo\.com[^"]*)"/g)];
     assert.ok(links.length > 0, `${path} has Educación links`);
     assert.deepEqual([...new Set(links.map(([, url]) => url))], [expectedUrl], path);
-    if (qa) assert.doesNotMatch(html, /Acceso anticipado|lista de espera|Join the waitlist/i, path);
+    if (qa) assert.doesNotMatch(html, /Acceso anticipado|lista de espera|Te avisaremos cuando abra el portal|Join the waitlist/i, path);
+    if (minorsPages.includes(path)) {
+      const hero = html.match(/<h1\b[^>]*>[\s\S]*?<\/section>/)?.[0];
+      assert.ok(hero, path);
+      assert.match(hero, /autorización por escrito/, path);
+      assert.doesNotMatch(hero, /href="https:\/\/(?:qa-)?educacion\./, path);
+    }
     if (path === '/') {
       if (qa) assert.match(html, /Inicia sesión para acceder a tus cursos, materiales y actividades/);
       else assert.match(html, /Regístrate gratis en la lista de acceso anticipado/);
@@ -53,7 +60,7 @@ async function withServer(overrides, port, verify) {
     await verify(request,base);
   }finally{child.kill('SIGKILL');await new Promise(resolve=>{if(child.exitCode!==null)resolve();else child.once('exit',resolve);});}
 }
-await withServer({},3169,async(request,base)=>{
+const verifyQa = () => withServer({},3169,async(request,base)=>{
   for(const path of ['/','/portal','/51preguntas/pregunta_1','/books/Yo_Soy_Nosotros_Resumen.pdf','/favicon-small.png','/sitemap.xml']) {
     const response=await request(path);assert.equal(response.status,303,path);assert.ok(response.headers.get('location').includes('/qa-access?next='));
   }
@@ -71,6 +78,18 @@ await withServer({},3169,async(request,base)=>{
   const unlocked=await post({password,next:'/'});assert.equal(unlocked.status,303);
   const cookie=unlocked.headers.get('set-cookie');for(const flag of ['HttpOnly','Secure','SameSite=lax','Path=/','Max-Age=2592000'])assert.ok(cookie.toLowerCase().includes(flag.toLowerCase()),flag);assert.equal(cookie.includes(password),false);
   const headers={Cookie:cookie.split(';')[0]};
+  const robots = await request('/robots.txt', { headers });
+  assert.match(robots.headers.get('x-robots-tag'), /noindex/);
+  const policy = await robots.text();
+  assert.match(policy, /^Disallow: \/$/m);
+  assert.ok(policy.includes('Sitemap: https://qa.humanismoevolutivo.com/sitemap.xml'));
+  const sitemap = await request('/sitemap.xml', { headers });
+  assert.match(sitemap.headers.get('x-robots-tag'), /noindex/);
+  const xml = await sitemap.text();
+  const links = [...xml.matchAll(/(?:<loc>|href=")(https?:[^<"]+)/g)];
+  assert.ok(links.length > 51);
+  for (const [, url] of links) assert.equal(new URL(url).origin, 'https://qa.humanismoevolutivo.com');
+  assert.doesNotMatch(xml, /biografia-mcm|\/chatbot/);
   const home=await request('/',{headers});assert.equal(home.status,200);assert.match(home.headers.get('cache-control'),/no-store/);assert.match(home.headers.get('x-robots-tag'),/noindex/);
   assert.equal(home.headers.get('set-cookie'),null);
   const legacy=createQaSession(new URL(base).host,{passwordHash,secret},Math.floor(Date.now()/1000)-QA_SESSION_SECONDS+8*3600);
@@ -85,7 +104,7 @@ await withServer({},3169,async(request,base)=>{
   const external=await post({password,next:'//evil.test'});assert.equal(new URL(external.headers.get('location')).origin,base);
 });
 await withServer({QA_GATE_PASSWORD_HASH:'',QA_GATE_SECRET:''},3170,async request=>{assert.equal((await request('/')).status,503);assert.equal((await request('/qa-access')).status,503);});
-await withServer({VERCEL_PROJECT_ID:'public-project',QA_GATE_ENABLED:'',QA_GATE_PASSWORD_HASH:'',QA_GATE_SECRET:''},3171,async (request,base)=>{
+const verifyPublic = () => withServer({VERCEL_PROJECT_ID:'public-project',QA_GATE_ENABLED:'',QA_GATE_PASSWORD_HASH:'',QA_GATE_SECRET:''},3171,async (request,base)=>{
   assert.equal((await request('/')).status,200);
   assert.equal((await request('/qa-access')).status,404);
   if (!builtForQa) await verifyEducationEntry(request, { qa: false });
@@ -101,4 +120,8 @@ await withServer({VERCEL_PROJECT_ID:'public-project',QA_GATE_ENABLED:'',QA_GATE_
     assert.match(response.headers['cache-control'], /no-store/);
   }
 });
+// Both servers share the Next.js cache. Check the build's links before the
+// other mode can regenerate the home page with its own Educación URL.
+const checks = builtForQa ? [verifyQa, verifyPublic] : [verifyPublic, verifyQa];
+for (const check of checks) await check();
 console.log(`Verified: QA gate, protected resources, and Educación links and copy on the ${builtForQa ? 'QA' : 'production'} build.`);

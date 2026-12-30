@@ -1,6 +1,7 @@
 'use client';
 
 import { useEducationAccess } from '@/components/layout/EducationAccess';
+import { COURSE_TITLE, GARDEN_LOCATION } from '@/lib/site';
 
 import { useTx } from '@/components/design/useTx';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -934,9 +935,11 @@ Acceso anticipado
 {tx("\nUn espacio para aprender y profundizar")}
 </span>
 <h2 id="portal-title" className="he-d98cfa764 he-h2">
-{tx("Portal educativo")}
+{tx("Portal Educativo")}
 </h2>
 <p className="he-6b5165f1c">
+<strong>Cursos gratuitos</strong><br />
+Ubicación: {GARDEN_LOCATION}<br />
 {portalOpen ? educationCopy.courses : 'Regístrate gratis en la lista de acceso anticipado'}
 </p>
 <Link href={educationUrl} prefetch={false} className="he-c01a194ae he-row">
@@ -948,7 +951,7 @@ Acceso anticipado
 </svg>
 </Link>
 <Link href="/clases" className="design-button design-button-white">
-{language === 'es' ? 'Cursos de filosofía y antropología en Cancún' : 'Philosophy and anthropology courses in Cancún'}
+{language === 'es' ? COURSE_TITLE : 'Philosophy and anthropology courses in Cancún'}
 </Link>
 </div>
 <div className="he-3c28cb097">
@@ -988,7 +991,7 @@ Acceso anticipado
 {tx("Acceso personal")}
 </h3>
 <p className="he-6b4c8d099">
-Te avisaremos cuando abra el portal educativo
+{portalOpen ? educationCopy.enter : 'Te avisaremos cuando abra el portal educativo'}
 </p>
 </div>
 </div>

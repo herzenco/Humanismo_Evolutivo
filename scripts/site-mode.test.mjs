@@ -50,10 +50,13 @@ test('absoluteUrl uses the active environment origin', () => {
 
 test('date-only media values keep the stored calendar day in UTC-negative zones', () => {
   const previousTz = process.env.TZ;
-  process.env.TZ = 'America/New_York';
   try {
-    assert.equal(formatCalendarDate('2025-10-28', 'es'), '28 de octubre de 2025');
-    assert.equal(formatCalendarDate('2025-10-28', 'en'), 'October 28, 2025');
+    for (const zone of ['America/New_York', 'America/Cancun']) {
+      process.env.TZ = zone;
+      assert.equal(formatCalendarDate('2027-02-16'), '16 de febrero de 2027');
+      assert.equal(formatCalendarDate('2025-10-28', 'es'), '28 de octubre de 2025');
+      assert.equal(formatCalendarDate('2025-10-28', 'en'), 'October 28, 2025');
+    }
   } finally {
     if (previousTz === undefined) delete process.env.TZ;
     else process.env.TZ = previousTz;

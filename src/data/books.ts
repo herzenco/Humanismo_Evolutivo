@@ -6,7 +6,7 @@ export interface Book {
   image: string;
   coverImage: string;
   author: string;
-  collectionNumber?: number;
+  registro: string;
   year: string;
   pages: string;
   excerpt: string;
@@ -25,6 +25,7 @@ const originalBooks = [
     id: 'yo-soy-nosotros',
     title: 'Yo soy nosotros',
     author: 'Marcos Constandse Madrazo',
+    registro: '',
     year: '2019',
     pages: '284',
     keywords: ['Transpersonal', 'Filosofía', 'Conciencia', 'Espiritualidad', 'Ecología', 'Premio Nacional'],
@@ -34,6 +35,7 @@ const originalBooks = [
     id: 'ecologia-y-espiritualidad',
     title: 'Ecología y espiritualidad',
     author: 'Marcos Constandse Madrazo',
+    registro: '',
     year: '2020',
     pages: '312',
     keywords: ['Ecología', 'Espiritualidad', 'Ética ambiental', 'Conciencia', 'Sostenibilidad'],
@@ -43,6 +45,7 @@ const originalBooks = [
     id: 'dejalo-ser',
     title: '¡Déjalo ser!',
     author: 'Marcos Constandse Madrazo',
+    registro: '',
     year: '2021',
     pages: '298',
     keywords: ['Novela', 'Identidad', 'Memoria', 'Tecnología', 'Libertad'],
@@ -52,6 +55,7 @@ const originalBooks = [
     id: 'lo-mejor-esta-por-venir',
     title: '¡Y lo mejor aún está por venir!',
     author: 'Marcos Constandse Madrazo',
+    registro: '',
     year: '2023',
     pages: '218',
     keywords: ['Autoayuda', 'Filosofía', 'Evolución personal', 'Conciencia', 'Felicidad'],
@@ -61,6 +65,7 @@ const originalBooks = [
     id: 'el-arte-de-ser-empresario',
     title: 'El arte de ser empresario',
     author: 'Marcos Constandse Madrazo',
+    registro: '',
     year: '2022',
     pages: '246',
     keywords: ['Empresarial', 'Ética', 'Liderazgo', 'Evolución', 'Bien común'],
@@ -70,7 +75,7 @@ const originalBooks = [
     id: 'introduccion-al-humanismo-evolutivo-transpersonal',
     title: 'Introducción al Humanismo Evolutivo Transpersonal',
     author: 'Marcos Constandse Madrazo',
-    collectionNumber: 7,
+    registro: '',
     year: '2026',
     pages: '132',
     keywords: ['Conciencia', 'Evolución', 'Filosofía', 'Ética', 'Espiritualidad'],
@@ -80,7 +85,7 @@ const originalBooks = [
     id: 'humanismo-evolutivo-transpersonal',
     title: 'Humanismo Evolutivo Transpersonal',
     author: 'Marcos Constandse Madrazo',
-    collectionNumber: 8,
+    registro: '',
     year: '2026',
     pages: '103',
     keywords: ['Transpersonal', 'Filosofía', 'Conciencia', 'Evolución', 'Ética', '51 preguntas'],
@@ -90,7 +95,7 @@ const originalBooks = [
     id: 'introduccion-a-la-filosofia-de-occidente',
     title: 'Introducción a la Filosofía de Occidente',
     author: 'Marcos Constandse Madrazo',
-    collectionNumber: 9,
+    registro: '',
     year: '2026',
     pages: '207',
     keywords: ['Filosofía', 'Historia', 'Ética'],
@@ -100,7 +105,7 @@ const originalBooks = [
     id: 'introduccion-a-la-antropologia',
     title: 'Introducción a la Antropología',
     author: 'Marcos Constandse Madrazo',
-    collectionNumber: 10,
+    registro: '',
     year: '2026',
     pages: '174',
     keywords: ['Antropología', 'Evolución', 'Cultura', 'Historia'],

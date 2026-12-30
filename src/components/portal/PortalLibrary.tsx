@@ -11,6 +11,7 @@ import { getPodcastEpisodeContent } from '@/data/podcastEpisodeContent';
 import { publishedQuestions } from '@/data/questions';
 import { useLanguage } from '@/contexts/LanguageContext';
 import type { ResourceArticle } from '@/data/resources';
+import { questionPlayback } from '@/config/youtube';
 import QuestionVideoPlayer from '@/components/questions/QuestionVideoPlayer';
 import QuestionText from '@/components/questions/QuestionText';
 import { PhilosopherDisclaimer, mentionsPhilosophers } from '@/components/design/PhilosopherDisclaimer';
@@ -86,8 +87,9 @@ export default function PortalLibrary({ articles }: { articles: ResourceArticle[
       const question = questions.find(question => String(question.number) === item);
       if (!question) return missing;
       const narrationParagraphs = question.sections.filter(section => section.kind === 'narration').flatMap(section => section.paragraphs);
-      const characterVideo = question.videos?.some(video => video.kind === 'dialogue') ?? false;
-      return <article className="portal-reader">{back}<span className="design-eyebrow">PREGUNTA {question.number} DE 51</span><h2>{question.title}</h2>{question.videos?.length ? <QuestionVideoPlayer title={question.title} videos={question.videos} language={language} /> : null}{!characterVideo && mentionsPhilosophers(narrationParagraphs.join('\n')) ? <PhilosopherDisclaimer language={language} /> : null}<section id="question-narration" aria-label="Versión narrada">{narrationParagraphs.map((paragraph, index) => <p key={index}><QuestionText>{paragraph}</QuestionText></p>)}</section></article>;
+      const mapped = questionPlayback(question.number);
+      const characterVideo = Boolean(mapped) || question.videos?.some(video => video.kind === 'dialogue');
+      return <article className="portal-reader">{back}<span className="design-eyebrow">PREGUNTA {question.number} DE 51</span><h2>{question.title}</h2>{mapped || question.videos?.length ? <QuestionVideoPlayer number={question.number} title={question.title} videos={question.videos ?? []} language={language} /> : null}{!characterVideo && mentionsPhilosophers(narrationParagraphs.join('\n')) ? <PhilosopherDisclaimer language={language} /> : null}<section id="question-narration" aria-label="Versión narrada">{narrationParagraphs.map((paragraph, index) => <p key={index}><QuestionText>{paragraph}</QuestionText></p>)}</section></article>;
     }
     return missing;
   }
