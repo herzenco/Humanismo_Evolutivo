@@ -22,7 +22,9 @@ The QA project is connected to this repository, tracks `qa` as its production br
 
 ## Enforcement
 
-The `Promotion policy` check requires `dev` → `qa` and `qa` → `main`, from this repository. Protected branches require pull requests and this check. The workflow uses `pull_request_target` only to inspect branch metadata; it never checks out or executes pull request code or receives deployment credentials.
+Las ramas protegidas exigen un pull request y la comprobación `Promotion policy`. Solo se admiten ramas del mismo repositorio. Las ramas `qa` y `main` no pueden ser el origen de solicitudes hacia `dev`. Para promover a `qa` se exige `dev` como origen y para promover a `main` se exige `qa`.
+
+El flujo usa `pull_request` y consulta únicamente los datos del evento, sin descargar código, usar secretos ni conceder permisos al token. GitHub [restringe por defecto `pull_request_target` en repositorios públicos](https://docs.github.com/en/actions/reference/security/securely-using-pull_request_target#default-policy-for-pull_request_target). Con `pull_request`, GitHub evalúa la versión del flujo incluida en la propuesta. Revisa los cambios de `.github/workflows/` antes de aprobarla. Si hay conflictos de Git, resuélvelos para que se ejecute la comprobación.
 
 QA approval is a human release step. The branch check verifies the promotion path; it does not replace application tests or assert that QA has passed. Administrators retain emergency bypass capability.
 

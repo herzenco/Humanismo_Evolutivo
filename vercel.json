@@ -1,3 +1,8 @@
 {
-  "framework": "nextjs"
+  "framework": "nextjs",
+  "git": {
+    "deploymentEnabled": {
+      "cursor/qa-date-origin-sitemap-copy-0f20": false
+    }
+  }
 }
