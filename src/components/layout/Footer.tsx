@@ -1,15 +1,13 @@
 'use client';
 
 import { PRIVACY_PATH, TERMS_PATH } from '@/config/legal';
-import { EDUCATION_WAITLIST_URL } from '@/lib/site';
-
 import NewsletterForm from './NewsletterForm';
 import Link from '@/components/LocalizedLink';
 import { ArrowUpRight } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { books } from '@/data/books';
 
-export default function Footer({ showNewsletter = true }: { showNewsletter?: boolean }) {
+export default function Footer({ showNewsletter = true, educationUrl }: { showNewsletter?: boolean; educationUrl: string }) {
   const { language, newsletterEnabled, newsletterArchiveEnabled } = useLanguage();
   const es = language === 'es';
   return <footer className="site-footer">
@@ -23,7 +21,7 @@ export default function Footer({ showNewsletter = true }: { showNewsletter?: boo
         <div><Link href="/" className="site-brand"><img src="/brand/humanismo-evolutivo-transparent.webp" alt="Humanismo Evolutivo Transpersonal" width="375" height="640" className="site-brand-logo" /></Link><p className="footer-description">{es ? 'Una visión transpersonal del mundo que conecta ciencia, espíritu y humanidad.' : 'A transpersonal vision connecting science, spirit and humanity.'}</p><p className="footer-author">Marcos Constandse Madrazo</p></div>
         <nav aria-label="Explorar"><h3>{es ? 'Explora' : 'Explore'}</h3>{[['/',es ? 'Inicio' : 'Home'],['/autor',es ? 'Sobre el autor' : 'About the author'],['/vision',es ? 'Visión' : 'Vision'],['/podcasts','Podcasts'],['/videos','Videos'],['/eventos',es ? 'Eventos' : 'Events'],['/resources',es ? 'Recursos' : 'Resources']].map(([href,label]) => <Link key={href} href={href}>{label}</Link>)}</nav>
         <nav aria-label="Obras"><h3>{es ? 'Biblioteca filosófica' : 'Philosophical library'}</h3>{books.map(book => <Link href={`/libros/${book.id}`} key={book.id}>{book.title}</Link>)}</nav>
-        <nav aria-label="Comunidad"><h3>{es ? 'Sigamos en contacto' : 'Stay in touch'}</h3><Link href="/contacto">{es ? 'Escríbenos' : 'Contact us'} <ArrowUpRight size={16} /></Link>{<Link href={EDUCATION_WAITLIST_URL}>{es ? 'Portal educativo' : 'Education portal'}</Link>}{<Link href={EDUCATION_WAITLIST_URL}>{es ? 'Únete a la comunidad' : 'Join the community'}</Link>}</nav>
+        <nav aria-label="Comunidad"><h3>{es ? 'Sigamos en contacto' : 'Stay in touch'}</h3><Link href="/contacto">{es ? 'Escríbenos' : 'Contact us'} <ArrowUpRight size={16} /></Link>{<Link href={educationUrl}>{es ? 'Portal educativo' : 'Education portal'}</Link>}{<Link href={educationUrl}>{es ? 'Únete a la comunidad' : 'Join the community'}</Link>}</nav>
       </div>
       <div className="site-footer-bottom"><p>© {new Date().getFullYear()} Humanismo Evolutivo. {es ? 'Todos los derechos reservados.' : 'All rights reserved.'}</p><div><Link href={PRIVACY_PATH}>{es ? 'Privacidad' : 'Privacy'}</Link><Link href={TERMS_PATH}>{es ? 'Términos y condiciones' : 'Terms and conditions'}</Link></div></div>
     </div>

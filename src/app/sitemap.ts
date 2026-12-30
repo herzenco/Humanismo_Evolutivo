@@ -3,7 +3,7 @@ import { getMagazineArticles, getQuestions } from '@/lib/qa-resources';
 import { publishedQuestions, questionPath } from '@/data/questions';
 import { indexablePaths } from '@/lib/indexable-paths';
 import { hreflangLanguages } from '@/lib/release-flags';
-import { absoluteUrl, QA_MARKETING_ORIGIN } from '@/lib/site';
+import { absoluteUrl, siteOrigin } from '@/lib/site';
 import { getEvents } from '@/lib/events';
 import { getQaEditorialPages } from '@/lib/editorial-pages';
 import { getQaStandaloneVideos } from '@/lib/standalone-videos';
@@ -25,11 +25,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...indexablePaths().map(path => localized(path)),
     ...events.filter(event => event.managed).map(event => localized(`/eventos/${event.id}`)),
     ...pages.map(page => ({
-      url: new URL(`/paginas/${page.slug}`, QA_MARKETING_ORIGIN).href,
+      url: new URL(`/paginas/${page.slug}`, siteOrigin()).href,
       lastModified: page.updatedAt,
     })),
     ...videos.map(video => ({
-      url: new URL(`/video/${video.slug}`, QA_MARKETING_ORIGIN).href,
+      url: new URL(`/video/${video.slug}`, siteOrigin()).href,
       lastModified: video.updatedAt,
     })),
     { url: absoluteUrl('/resources') },
