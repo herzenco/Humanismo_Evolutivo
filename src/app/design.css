@@ -461,7 +461,7 @@ body { font-family:'Source Sans 3',system-ui,sans-serif; background:#FAF7EF; col
 .questions-hero .questions-back { color:#ffffffbf; display:flex; align-items:center; gap:8px; margin-bottom:40px; font-size:15px; width:fit-content; min-height:24px; }
 .questions-hero .questions-back:hover { color:#D4AF5A; }
 .questions-hero .design-eyebrow { display:block; }
-.questions-directory { padding:72px 0; }
+.questions-directory { padding:clamp(40px,6vw,72px) 0; border-top:5px solid #D4AF5A; background:#faf8f1; scroll-margin-top:96px; }
 .questions-directory .design-section-heading p { color:#536357; font-size:18px; line-height:1.6; margin-top:20px; }
 .questions-list { list-style:none; padding:0; margin:0; display:grid; gap:16px; }
 .question-drawer { background:#fff; border:1px solid #DCE5D2; border-radius:20px; }

@@ -5,7 +5,7 @@ import { useSpanishFieldValidation } from '@/hooks/useSpanishFieldValidation';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { CONTACT_SUBJECT_MAX_LENGTH } from '@/lib/contact';
 
-const categories = ['Cursos', 'Visitas', 'Prensa', 'Otro'];
+const categories = ['Cursos', 'Visitas', 'Prensa', 'Información institucional'];
 
 export default function ContactForm() {
   const { language } = useLanguage();

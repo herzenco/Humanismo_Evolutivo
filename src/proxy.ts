@@ -88,6 +88,9 @@ export async function proxy(request: NextRequest) {
   if (blocked) return blocked
 
   const { pathname, hostname } = request.nextUrl
+  if (/^\/(?:(?:en|es)\/)?(?:chatbot|libros\/(?:biografia-mcm|0?6))\/?$/.test(pathname)) {
+    return finish(request, new NextResponse(null, { status: 404, headers: { 'x-robots-tag': 'noindex' } }))
+  }
   if (legacyHosts.has(hostname)) {
     const canonical = new URL(pathname + request.nextUrl.search, SITE_URL)
     return NextResponse.redirect(canonical, 308)

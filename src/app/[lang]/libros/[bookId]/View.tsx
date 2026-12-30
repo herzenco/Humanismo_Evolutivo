@@ -164,6 +164,7 @@ export default function BookDetailPage({ bookId, books }: { bookId: string; book
                   <div>
                     <p className="text-white/70 text-sm">{label('Autor', 'Author')}</p>
                     <p className="font-medium">{book.author}</p>
+                    {book.registro.trim() && <p className="mt-3">Registro: {book.registro}</p>}
                   </div>
                 </div>
 

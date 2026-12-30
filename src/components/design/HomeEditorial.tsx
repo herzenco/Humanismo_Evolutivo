@@ -1,6 +1,6 @@
 'use client';
 
-import { EDUCATION_WAITLIST_URL } from '@/lib/site';
+import { COURSE_TITLE, EDUCATION_WAITLIST_URL, GARDEN_LOCATION } from '@/lib/site';
 
 import { useTx } from '@/components/design/useTx';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -923,10 +923,12 @@ Acceso anticipado
 {tx("\nUn espacio para aprender y profundizar")}
 </span>
 <h2 id="portal-title" className="he-d98cfa764 he-h2">
-{tx("Portal educativo")}
+{tx("Portal Educativo")}
 </h2>
 <p className="he-6b5165f1c">
-Regístrate gratis en la lista de acceso anticipado
+<strong>Cursos gratuitos</strong><br />
+Ubicación: {GARDEN_LOCATION}<br />
+Regístrate en la lista de acceso anticipado.
 </p>
 <Link href={EDUCATION_WAITLIST_URL} prefetch={false} className="he-c01a194ae he-row">
 Acceso anticipado
@@ -937,7 +939,7 @@ Acceso anticipado
 </svg>
 </Link>
 <Link href="/clases" className="design-button design-button-white">
-{language === 'es' ? 'Cursos de filosofía y antropología en Cancún' : 'Philosophy and anthropology courses in Cancún'}
+{language === 'es' ? COURSE_TITLE : 'Philosophy and anthropology courses in Cancún'}
 </Link>
 </div>
 <div className="he-3c28cb097">

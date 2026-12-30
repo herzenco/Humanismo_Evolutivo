@@ -104,7 +104,12 @@ export const getSchoolCourses = cache(async () => {
     if (change.payload === null) entries.delete(change.slug);
     else {
       const { data } = coursePayload.safeParse(change.payload);
-      if (data) entries.set(change.slug, { id: change.slug, ...data });
+      if (data) {
+        // Older admin records may contain only a first name, or an honorific and two surnames.
+        const confirmed = entries.get(change.slug)?.instructor;
+        const instructor = confirmed ?? (data.instructor?.trim().match(/^\p{L}+ +\p{L}+$/u)?.[0] ?? null);
+        entries.set(change.slug, { id: change.slug, ...data, instructor });
+      }
     }
   }
   return [...entries.values()];
@@ -130,10 +135,13 @@ export const getBooks = cache(async () => {
   const changes = await readQaResources('libros');
   const entries = new Map(books.map(book => [book.id, book]));
   for (const change of changes) {
+    if (['biografia-mcm', '6', '06'].includes(change.slug)) continue;
     if (change.payload === null) entries.delete(change.slug);
     else {
       const { data } = bookPayload.safeParse(change.payload);
-      if (data) entries.set(change.slug, { id: change.slug, ...data, managed: true });
+      if (data) entries.set(change.slug, {
+        id: change.slug, ...data, managed: true, registro: data.registro ?? entries.get(change.slug)?.registro ?? '',
+      });
     }
   }
   return [...entries.values()];

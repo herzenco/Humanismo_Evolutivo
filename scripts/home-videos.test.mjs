@@ -18,3 +18,20 @@ test('the introduction uses protected media and the documentary retains the form
  assert.equal(qaMediaAssets['philosophers-poster'].pathname,'homepage/humanismo-evolutivo-transpersonal-20261102.jpg');
  assert.notEqual(homeVideos.philosophers.src,homeVideos.introduction.src);
 });
+
+import { youtubeIdFor, questionPlayback } from '../src/config/youtube.ts';
+import { homeVideoPlayback } from '../src/config/home-videos.ts';
+import { questions } from '../src/data/questions.ts';
+
+test('only valid IDs replace intro and question sources', () => {
+  const id = 'abcdefghij0';
+  const ids = { pregunta_1: id, pregunta_35: id, pregunta_2: 'invalid!', philosophers: id };
+  assert.equal(questionPlayback(1, ids).youtubeId, id);
+  assert.equal(questionPlayback(35, ids).youtubeId, id);
+  assert.equal(questionPlayback(2, ids), undefined);
+  assert.equal(questionPlayback(51, ids), undefined);
+  assert.match(questions[1].videos[0].src, /pregunta_2\/horizontal.mp4$/);
+  const fallback = { ...homeVideos.philosophers, youtubeId: youtubeIdFor('introduction', ids) };
+  assert.deepEqual(homeVideoPlayback(fallback), { videoSrc: fallback.src, poster: fallback.poster });
+  assert.deepEqual(homeVideoPlayback({ ...fallback, youtubeId: youtubeIdFor('philosophers', ids) }), { videoId: id });
+});

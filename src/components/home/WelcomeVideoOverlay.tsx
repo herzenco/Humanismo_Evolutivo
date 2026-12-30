@@ -1,37 +1,67 @@
-"use client";
+'use client';
 
+import { useEffect, useRef, useState } from 'react';
+import { usePathname } from 'next/navigation';
+import { PlayCircle } from 'lucide-react';
 import ExternalPlayer from '@/components/design/ExternalPlayer';
-import { useState, useEffect, useRef } from 'react';
+import { PhilosopherDisclaimer } from '@/components/design/PhilosopherDisclaimer';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { homeVideos, youtubeEmbedUrl } from '@/config/home-videos';
 
-const STORAGE_KEY = `welcomeVideoSeen:${homeVideos.introduction.id}`;
+const video = homeVideos.philosophers;
+const storageKey = `welcomeVideoSeen:${video.id}`;
+let seenInMemory = false;
 
-export default function WelcomeVideoOverlay() {
-  const [open,setOpen] = useState(false);
+function alreadySeen() {
+  try {
+    return seenInMemory || localStorage.getItem(storageKey) === 'true';
+  } catch {
+    return seenInMemory;
+  }
+}
+
+export default function WelcomeVideoOverlay({ replay = false }: { replay?: boolean }) {
+  const pathname = usePathname();
+  const [open, setOpen] = useState(false);
   const previousFocus = useRef<HTMLElement | null>(null);
-  useEffect(()=>{
-    try { if (localStorage.getItem(STORAGE_KEY)) return; } catch { /* Browser storage may be unavailable. */ }
-    const timer=setTimeout(()=>{
-      previousFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-      setOpen(true);
-      try { localStorage.setItem(STORAGE_KEY,'true'); } catch { /* Playback does not require storage. */ }
-      window.dataLayer?.push({event:'welcome_video_open',video_id:homeVideos.introduction.id});
-    },5000);
-    return ()=>clearTimeout(timer);
-  },[]);
-  return <Dialog open={open} onOpenChange={setOpen}>
-    <DialogContent onCloseAutoFocus={(event) => {
-      event.preventDefault();
-      const previous = previousFocus.current;
-      const target = previous?.isConnected && previous !== document.body
-        ? previous
-        : document.getElementById('contenido-principal');
-      target?.focus({ preventScroll: true });
-    }} className="w-[calc(100%-2rem)] max-w-4xl border-border bg-background p-6">
-      <DialogTitle className="pr-8 text-center text-2xl font-bold">Bienvenido a Parque Cancún</DialogTitle>
-      <DialogDescription>Una breve introducción al Humanismo Evolutivo. Usa los controles para reproducir el video.</DialogDescription>
-      {open && homeVideos.introduction.youtubeId ? <ExternalPlayer src={youtubeEmbedUrl(homeVideos.introduction.youtubeId)} title="Introducción a Parque Cancún" provider="YouTube" /> : open ? <video className="aspect-video w-full rounded-lg" src={homeVideos.introduction.src} poster={homeVideos.introduction.poster} controls playsInline preload="metadata" aria-label="Introducción a Parque Cancún" /> : null}
-    </DialogContent>
-  </Dialog>;
+
+  function show() {
+    previousFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    setOpen(true);
+    seenInMemory = true;
+    try { localStorage.setItem(storageKey, 'true'); } catch { /* Storage may be disabled. */ }
+    window.dataLayer?.push({ event: 'welcome_video_open', video_id: video.id });
+  }
+
+  useEffect(() => {
+    if (replay || alreadySeen() || /^\/(?:(?:en|es)\/)?(?:resources|buscar)(?:\/|$)/.test(pathname)) return;
+    const timer = setTimeout(() => {
+      if (!alreadySeen() && !document.querySelector('[role="dialog"][data-state="open"]')) show();
+    }, 5000);
+    return () => clearTimeout(timer);
+  }, [replay, pathname]);
+
+  return <>
+    {replay && <button type="button" onClick={show} className="design-button design-button-gold">
+      <PlayCircle size={20} aria-hidden="true" /> Volver a ver a los tres filósofos
+    </button>}
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogContent className="site-video-dialog w-[calc(100%-2rem)] max-w-4xl border-gold/40 bg-[#173F2C] p-5 text-white"
+        onCloseAutoFocus={event => {
+          event.preventDefault();
+          const previous = previousFocus.current;
+          const target = previous?.isConnected && previous !== document.body
+            ? previous : document.getElementById('contenido-principal');
+          target?.focus({ preventScroll: true });
+        }}>
+        <DialogTitle className="pr-8 font-heading text-3xl">Conoce a los tres filósofos</DialogTitle>
+        <DialogDescription className="sr-only">Sócrates, Platón y Aristóteles presentan el Humanismo Evolutivo Transpersonal.</DialogDescription>
+        {open && (video.youtubeId
+          ? <ExternalPlayer src={youtubeEmbedUrl(video.youtubeId)} title="Los tres filósofos" provider="YouTube" onEnded={() => setOpen(false)} />
+          : <video className="aspect-video w-full rounded-xl" src={video.src} poster={video.poster}
+              controls playsInline preload="metadata" aria-label="Los tres filósofos" onEnded={() => setOpen(false)} />)}
+        <PhilosopherDisclaimer language="es" tone="onDark" />
+      </DialogContent>
+    </Dialog>
+  </>;
 }

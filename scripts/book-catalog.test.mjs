@@ -30,3 +30,11 @@ for (const id of [
     assert.deepEqual([...cover.subarray(0, 8)], [137, 80, 78, 71, 13, 10, 26, 10]);
   });
 }
+
+import { books } from '../src/data/books.ts';
+
+test('nine public positions have registration slots and exclude the private biography', () => {
+  assert.deepEqual(books.map((_, i) => String(i + 1).padStart(2, '0')),
+    ['01', '02', '03', '04', '05', '06', '07', '08', '09']);
+  assert.ok(books.every(book => typeof book.registro === 'string' && book.id !== 'biografia-mcm'));
+});

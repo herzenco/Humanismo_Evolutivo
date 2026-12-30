@@ -1,5 +1,8 @@
 import { qaGateEnabled } from '@/lib/qa-gate'
+import { siteOrigin } from '@/lib/site'
 import type { MetadataRoute } from 'next'
+
+export const dynamic = 'force-dynamic';
 
 export default function robots(): MetadataRoute.Robots {
   return {
@@ -7,6 +10,6 @@ export default function robots(): MetadataRoute.Robots {
       userAgent: '*',
       ...(qaGateEnabled() ? { disallow: '/' } : { allow: '/', disallow: ['/admin/', '/auth/', '/portal/', '/api/'] }),
     },
-    sitemap: 'https://humanismoevolutivo.com/sitemap.xml',
+    sitemap: `${siteOrigin()}/sitemap.xml`,
   }
 }

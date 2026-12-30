@@ -2,12 +2,13 @@
 
 import ContactIntro from "@/components/design/ContactIntro";
 import { motion } from 'framer-motion';
-import { Mail, Phone } from 'lucide-react';
+import { Mail, MessageCircle, Phone } from 'lucide-react';
 import PageWrapper from "@/components/layout/PageWrapper";
 import ContactForm from '@/components/contact/ContactForm';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { CONTACT_PHONE, CONTACT_WHATSAPP } from '@/lib/site';
 
-const Contacto = ({ phone }: { phone?: string }) => {
+const Contacto = () => {
   const { t } = useLanguage();
 
   const containerVariants = {
@@ -62,12 +63,18 @@ const Contacto = ({ phone }: { phone?: string }) => {
                           content: "humanismoevolutivo@gmail.com",
                           href: "mailto:humanismoevolutivo@gmail.com"
                         },
-                        ...(phone ? [{
+                        {
                           icon: Phone,
                           title: t('contacto.info.phone'),
-                          content: phone,
-                          href: `tel:${phone.replace(/[^+0-9]/g, '')}`,
-                        }] : []),
+                          content: CONTACT_PHONE,
+                          href: `tel:${CONTACT_PHONE.replace(/[^+0-9]/g, '')}`,
+                        },
+                        {
+                          icon: MessageCircle,
+                          title: 'WhatsApp',
+                          content: 'Escribir por WhatsApp',
+                          href: CONTACT_WHATSAPP,
+                        },
                       ].map((item) => (
                         <div key={item.href} className="flex items-start group">
                           <div className="w-14 h-14 shrink-0 rounded-2xl bg-gold/20 flex items-center justify-center mr-3 sm:mr-6 mt-1 group-hover:bg-gold/30 transition-colors">

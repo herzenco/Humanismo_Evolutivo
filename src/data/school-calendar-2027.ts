@@ -14,27 +14,44 @@ const mondayWednesdayFriday = [1, 3, 5] as const;
 const tuesdayThursday = [2, 4] as const;
 const saturday = [6] as const;
 
-type SchoolCourse = {
+export type SchoolCourse = {
   id: string;
   title: string;
   instructor: string | null;
+  description?: string;
+  classPlanPending?: boolean;
+} & ({
   days: readonly number[];
   start: string;
   end: string;
   termSessions: readonly [number, number];
-  classPlanPending?: boolean;
-};
+} | {
+  days?: undefined;
+  start?: undefined;
+  end?: undefined;
+  termSessions?: undefined;
+});
+
+const minorsCourses = new Set(['filosofia-para-ninos', 'identidad-y-civismo', 'lectura-para-ninos']);
+
+export function isMinorsCourse(id: string) {
+  return minorsCourses.has(id);
+}
+
+export const guardianNotice = 'Curso para menores de edad. Se requiere autorización por escrito de la madre, el padre o el tutor. No hay inscripción en línea.';
 
 export const schoolCourses: readonly SchoolCourse[] = [
-  { id: 'humanismo-evolutivo-transpersonal', title: 'Introducción al Humanismo Evolutivo Transpersonal', instructor: 'Aida', days: mondayWednesdayFriday, start: '18:00', end: '19:00', termSessions: [45, 51] },
-  { id: 'yo-soy-nosotros', title: 'Introducción a la Filosofía de “Yo soy nosotros”', instructor: 'Olimpia', days: mondayWednesdayFriday, start: '17:00', end: '18:00', termSessions: [45, 51] },
-  { id: 'ecologia-y-espiritualidad', title: 'Ecología y Espiritualidad', instructor: null, days: mondayWednesdayFriday, start: '16:00', end: '17:00', termSessions: [45, 51] },
-  { id: 'introduccion-a-la-filosofia', title: 'Introducción a la Filosofía', instructor: 'Olimpia', days: tuesdayThursday, start: '17:00', end: '18:00', termSessions: [33, 34] },
-  { id: 'introduccion-a-la-antropologia', title: 'Introducción a la Antropología', instructor: null, days: tuesdayThursday, start: '18:00', end: '19:00', termSessions: [33, 34] },
-  { id: 'historia-evolutiva-del-arte', title: 'Historia Evolutiva del Arte', instructor: 'Alex', days: tuesdayThursday, start: '16:00', end: '17:00', termSessions: [33, 34], classPlanPending: true },
-  { id: 'el-arte-de-ser-empresario', title: 'El arte de ser empresario', instructor: 'Ing. Marcos Constandse Madrazo', days: saturday, start: '11:00', end: '13:00', termSessions: [11, 12] },
-  { id: 'historia-de-las-religiones', title: 'Historia de las Religiones', instructor: 'Alex', days: saturday, start: '10:00', end: '11:00', termSessions: [11, 12], classPlanPending: true },
-  { id: 'filosofia-para-ninos', title: 'Filosofía para niños', instructor: 'Olimpia', days: saturday, start: '10:00', end: '11:00', termSessions: [11, 12], classPlanPending: true },
+  { id: 'humanismo-evolutivo-transpersonal', title: 'Introducción al Humanismo Evolutivo Transpersonal', instructor: 'Aída Sida', days: mondayWednesdayFriday, start: '18:00', end: '19:00', termSessions: [45, 51] },
+  { id: 'yo-soy-nosotros', title: 'Introducción a la Filosofía de “Yo soy nosotros”', instructor: null, days: mondayWednesdayFriday, start: '17:00', end: '18:00', termSessions: [45, 51] },
+  { id: 'ecologia-y-espiritualidad', title: 'Ecología y Espiritualidad', instructor: 'Alejandro Santos', days: mondayWednesdayFriday, start: '16:00', end: '17:00', termSessions: [45, 51] },
+  { id: 'introduccion-a-la-filosofia', title: 'Introducción a la Filosofía', instructor: null, days: tuesdayThursday, start: '17:00', end: '18:00', termSessions: [33, 34] },
+  { id: 'introduccion-a-la-antropologia', title: 'Introducción a la Antropología', instructor: 'Aída Sida', days: tuesdayThursday, start: '18:00', end: '19:00', termSessions: [33, 34] },
+  { id: 'historia-evolutiva-del-arte', title: 'Historia Evolutiva del Arte', instructor: null, days: tuesdayThursday, start: '16:00', end: '17:00', termSessions: [33, 34], classPlanPending: true },
+  { id: 'el-arte-de-ser-empresario', title: 'El arte de ser empresario', instructor: 'Marcos Constandse', days: saturday, start: '11:00', end: '13:00', termSessions: [11, 12] },
+  { id: 'historia-de-las-religiones', title: 'Historia de las Religiones', instructor: null, days: saturday, start: '10:00', end: '11:00', termSessions: [11, 12], classPlanPending: true },
+  { id: 'filosofia-para-ninos', title: 'Filosofía para niños', instructor: null, days: saturday, start: '10:00', end: '11:00', termSessions: [11, 12], classPlanPending: true },
+  { id: 'identidad-y-civismo', title: 'Identidad y Civismo', instructor: null },
+  { id: 'lectura-para-ninos', title: 'Lectura para Niños', instructor: null },
 ];
 
 export function schoolYearSessions(termSessions: readonly [number, number]) {

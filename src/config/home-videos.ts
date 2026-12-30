@@ -1,24 +1,21 @@
-function configuredYouTubeId(value?: string) {
-  return value && /^[A-Za-z0-9_-]{11}$/.test(value) ? value : undefined;
-}
+import { youtubeIdFor } from './youtube.ts';
 
-// Separate media for the welcome popup, philosophers section, and documentary.
 export const homeVideos = {
   introduction: {
-    youtubeId: configuredYouTubeId(process.env.NEXT_PUBLIC_HE_INTRODUCTION_YOUTUBE_ID),
+    youtubeId: youtubeIdFor('introduction'),
     id: 'parque-cancun-introduccion-20261021',
     src: '/api/qa-media/introduction',
     poster: '/api/qa-media/introduction-poster',
     durationSeconds: 186.1,
   },
   philosophers: {
-    youtubeId: configuredYouTubeId(process.env.NEXT_PUBLIC_HE_PHILOSOPHERS_YOUTUBE_ID),
+    youtubeId: youtubeIdFor('philosophers'),
     id: 'humanismo-evolutivo-transpersonal-20261102',
     src: '/api/qa-media/philosophers',
     poster: '/api/qa-media/philosophers-poster',
     durationSeconds: 413.75,
   },
-  tutorial: { youtubeId: configuredYouTubeId(process.env.NEXT_PUBLIC_HE_TUTORIAL_YOUTUBE_ID) },
+  tutorial: { youtubeId: youtubeIdFor('tutorial') },
   documentary: { youtubeId: 'FbRIey3dFwA', poster: '/design/documentary-parque-cancun.jpg' },
 } as const;
 

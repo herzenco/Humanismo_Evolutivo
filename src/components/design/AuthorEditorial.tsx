@@ -1,5 +1,6 @@
 'use client';
 
+import WelcomeVideoOverlay from '@/components/home/WelcomeVideoOverlay';
 import { bookCovers } from '@/data/books';
 import { useTx } from '@/components/design/useTx';
 import Link from '@/components/LocalizedLink';
@@ -18,6 +19,7 @@ export default function AuthorEditorial() {
 <p className="he-cdd721b13 he-sized">
 {tx("Marcos Constandse une ciencia, espíritu y experiencia para inspirar una vida con conciencia.")}
 </p>
+<WelcomeVideoOverlay replay />
 <div className="he-5be33d5bf he-row">
 <span className="he-5aa2d8a88 he-sized">
 

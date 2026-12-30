@@ -43,6 +43,18 @@ await withServer({},3169,async(request,base)=>{
   const unlocked=await post({password,next:'/'});assert.equal(unlocked.status,303);
   const cookie=unlocked.headers.get('set-cookie');for(const flag of ['HttpOnly','Secure','SameSite=lax','Path=/','Max-Age=2592000'])assert.ok(cookie.toLowerCase().includes(flag.toLowerCase()),flag);assert.equal(cookie.includes(password),false);
   const headers={Cookie:cookie.split(';')[0]};
+  const robots = await request('/robots.txt', { headers });
+  assert.match(robots.headers.get('x-robots-tag'), /noindex/);
+  const policy = await robots.text();
+  assert.match(policy, /^Disallow: \/$/m);
+  assert.ok(policy.includes('Sitemap: https://qa.humanismoevolutivo.com/sitemap.xml'));
+  const sitemap = await request('/sitemap.xml', { headers });
+  assert.match(sitemap.headers.get('x-robots-tag'), /noindex/);
+  const xml = await sitemap.text();
+  const links = [...xml.matchAll(/(?:<loc>|href=")(https?:[^<"]+)/g)];
+  assert.ok(links.length > 51);
+  for (const [, url] of links) assert.equal(new URL(url).origin, 'https://qa.humanismoevolutivo.com');
+  assert.doesNotMatch(xml, /biografia-mcm|\/chatbot/);
   const home=await request('/',{headers});assert.equal(home.status,200);assert.match(home.headers.get('cache-control'),/no-store/);assert.match(home.headers.get('x-robots-tag'),/noindex/);
   assert.equal(home.headers.get('set-cookie'),null);
   const legacy=createQaSession(new URL(base).host,{passwordHash,secret},Math.floor(Date.now()/1000)-QA_SESSION_SECONDS+8*3600);

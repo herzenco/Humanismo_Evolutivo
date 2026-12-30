@@ -1,10 +1,11 @@
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { books } from '../src/data/books';
-import { schoolCourses, schoolYearSessions } from '../src/data/school-calendar-2027';
+import { isMinorsCourse, schoolCourses, schoolYearSessions } from '../src/data/school-calendar-2027';
 import { schoolCoursePreviews } from '../src/data/school-course-previews';
 import { publishedQuestions, questionPath } from '../src/data/questions';
 import { videoLibrary } from '../src/data/video-library';
+import { questionPlayback } from '../src/config/youtube';
 import { homeVideos } from '../src/config/home-videos';
 import { getBookDownload } from '../src/lib/book-downloads';
 import { indexablePaths } from '../src/lib/indexable-paths';
@@ -50,11 +51,12 @@ test('every indexable URL serves unique metadata, correct canonicals and languag
   }
   expect(sitemap).not.toContain('yosoynosotros.');
   expect(sitemap).not.toContain('biografia-mcm');
+  expect(sitemap).not.toContain('/chatbot');
   expect(await (await request.get('/robots.txt')).text()).toContain(`Sitemap: ${SITE_URL}/sitemap.xml`);
 });
 
 test('missing resources return HTTP 404 and utility pages are not indexable', async ({ request }) => {
-  const missing = ['/libros/missing', '/libros/biografia-mcm', '/eventos/missing', '/medios/show/missing', '/medios/missing/missing', '/video/1junk', '/missing'];
+  const missing = ['/chatbot', '/libros/6', '/libros/06', '/libros/missing', '/libros/biografia-mcm', '/eventos/missing', '/medios/show/missing', '/medios/missing/missing', '/video/1junk', '/missing'];
   if (EN_ENABLED) missing.push('/en/libros/missing');
   for (const path of missing) {
     expect((await request.get(path)).status(), path).toBe(404);
@@ -135,8 +137,25 @@ test('built public pages have no Education portal, auth or signup links', async 
 
 test('contact form is enabled without Turnstile', async ({ page }) => {
   await page.goto('/contacto');
+  await expect(page.locator('a[href="tel:+529984043755"]')).toHaveText('+52 998 404 3755');
+  await expect(page.locator('a[href="https://wa.me/529984043755"]')).toBeVisible();
+  await expect(page.locator('select[name="category"] option')).toHaveText([
+    'Sin categoría', 'Cursos', 'Visitas', 'Prensa', 'Información institucional',
+  ]);
   await expect(page.locator('.cf-turnstile, script[src*="turnstile"]')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Enviar mensaje' })).toBeEnabled();
+});
+
+test('garden visit and course details use confirmed information', async ({ page }) => {
+  await page.goto('/jardines');
+  const visit = page.getByRole('region', { name: 'Visita', exact: true });
+  await expect(visit).toContainText('Entrada gratuita');
+  await expect(visit).not.toContainText('Horario:');
+  await expect(visit.getByRole('link', { name: /lista de espera/ })).toHaveAttribute('href', EDUCATION_WAITLIST_URL);
+  await page.goto('/');
+  await expect(page.locator('#portal')).toContainText('Cursos gratuitos');
+  await expect(page.locator('#portal')).toContainText('Ubicación: Jardín de la Filosofía, Parque Cancún');
+  await expect(page.locator('#portal a[href="/clases"]')).toHaveText('Cursos de Filosofía y Antropología en Cancún');
 });
 
 test('first visit opens the welcome video, and Escape restores focus before the next visit', async ({ page }) => {
@@ -146,20 +165,25 @@ test('first visit opens the welcome video, and Escape restores focus before the 
   const skipLink = page.getByRole('link', { name: /saltar/i });
   await expect(skipLink).toBeFocused();
 
-  const dialog = page.getByRole('dialog', { name: 'Bienvenido a Parque Cancún' });
+  const dialog = page.getByRole('dialog', { name: 'Conoce a los tres filósofos' });
   await expect(dialog).toHaveCount(0);
   await page.clock.fastForward(5_000);
   await expect(dialog).toBeVisible();
   const close = dialog.getByRole('button', { name: 'Cerrar' });
   await expect(close).toBeVisible();
   await expect.poll(() => dialog.evaluate((element) => element.contains(document.activeElement))).toBe(true);
-  const video = dialog.locator('video');
-  await expect(video).toHaveJSProperty('autoplay', false);
-  await expect(video).toHaveJSProperty('paused', true);
-  await expect(video).toHaveJSProperty('controls', true);
+  if (homeVideos.philosophers.youtubeId) {
+    await expect(dialog.getByText('Cargar reproductor de YouTube')).toBeVisible();
+  } else {
+    const video = dialog.locator('video');
+    await expect(video).toHaveAttribute('src', '/api/qa-media/philosophers');
+    await expect(video).toHaveJSProperty('autoplay', false);
+    await expect(video).toHaveJSProperty('paused', true);
+    await expect(video).toHaveJSProperty('controls', true);
+  }
   await expect.poll(() => page.evaluate(
     (id) => localStorage.getItem(`welcomeVideoSeen:${id}`),
-    homeVideos.introduction.id,
+    homeVideos.philosophers.id,
   )).toBe('true');
 
   await page.keyboard.press('Escape');
@@ -167,6 +191,36 @@ test('first visit opens the welcome video, and Escape restores focus before the 
   await expect(skipLink).toBeFocused();
   await page.reload();
   await page.clock.fastForward(5_001);
+  await expect(dialog).toHaveCount(0);
+});
+
+test('mobile welcome ends automatically and can be replayed from Sobre el autor', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 680 });
+  await page.clock.install();
+  await page.goto('/autor');
+  const dialog = page.getByRole('dialog', { name: 'Conoce a los tres filósofos' });
+  await page.clock.fastForward(5100);
+  await expect(dialog).toBeVisible();
+  if (homeVideos.philosophers.youtubeId) {
+    await page.route('https://www.youtube.com/iframe_api', route => route.fulfill({
+      contentType: 'application/javascript',
+      body: 'window.YT = { ready: f => f(), Player: function(frame, options) { frame.addEventListener("finish", () => options.events.onStateChange({data: 0})); frame.dataset.ready = "true"; } }',
+    }));
+    await page.route('https://www.youtube-nocookie.com/**', route => route.fulfill({ body: '' }));
+    await dialog.getByText('Cargar reproductor de YouTube').click();
+    const frame = dialog.locator('iframe[data-ready="true"]');
+    await expect(frame).toHaveAttribute('src', new RegExp('/embed/' + homeVideos.philosophers.youtubeId));
+    await frame.dispatchEvent('finish');
+  } else {
+    await dialog.locator('video').dispatchEvent('ended');
+  }
+  await expect(dialog).toHaveCount(0);
+  await page.getByRole('button', { name: 'Volver a ver a los tres filósofos' }).click();
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole('button', { name: 'Cerrar' }).click();
+  await expect(dialog).toHaveCount(0);
+  await page.goto('/');
+  await page.clock.fastForward(5100);
   await expect(dialog).toHaveCount(0);
 });
 
@@ -202,7 +256,7 @@ test('home controls retain names from their visible content', async ({ page }) =
 });
 
 test('homepage cards fit phone and tablet widths without colliding with their arrows', async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem(`welcomeVideoSeen:${homeVideos.introduction.id}`, 'true'));
+  await page.addInitScript(() => localStorage.setItem(`welcomeVideoSeen:${homeVideos.philosophers.id}`, 'true'));
   for (const width of [320, 639, 640, 768, 925, 1024, 1100]) {
     await page.setViewportSize({ width, height: 925 });
     await page.goto('/');
@@ -285,7 +339,7 @@ test('Clases is active in the main navigation and Recursos closes independently'
 
 test('video and download dialogs stay inside a short landscape viewport', async ({ page }) => {
   await page.setViewportSize({ width: 568, height: 320 });
-  await page.addInitScript(() => localStorage.setItem(`welcomeVideoSeen:${homeVideos.introduction.id}`, 'true'));
+  await page.addInitScript(() => localStorage.setItem(`welcomeVideoSeen:${homeVideos.philosophers.id}`, 'true'));
   for (const [route, trigger] of [
     ['/', 'Ver el video de los tres filósofos'],
     ['/libros', 'Descargar libro (PDF)'],
@@ -379,7 +433,8 @@ test('2027 clases pages show sheet descriptions, teachers, plans and the Saturda
   const titles = await page.locator('section[aria-labelledby="cursos-title"] h3').allTextContents();
   expect(titles).toEqual(schoolCourses.map(course => course.title));
   const listing = await page.content();
-  expect(listing).not.toContain('Aída');
+  await expect(page.locator('h1')).toHaveText('Cursos de Filosofía y Antropología en Cancún');
+  expect(listing).not.toContain('Docente por confirmar');
   expect(listing).not.toContain('45 lecciones');
   expect(listing).not.toContain('11 lecciones');
   expect(listing).not.toContain(courseCredit);
@@ -388,12 +443,13 @@ test('2027 clases pages show sheet descriptions, teachers, plans and the Saturda
 
   for (const course of schoolCourses) {
     const card = page.locator(`#curso-${course.id}`);
-    const teacher = course.instructor ? `Docente: ${course.instructor}` : 'Docente por confirmar';
-    await expect(card).toContainText(schoolCoursePreviews[course.id].es.summary);
-    await expect(card).toContainText(`${schoolYearSessions(course.termSessions)} sesiones`);
-    await expect(card).toContainText(teacher);
-    if (course.classPlanPending) await expect(card).toContainText('Plan de clases pendiente');
-    else await expect(card.getByText('Plan de clases pendiente')).toHaveCount(0);
+    await expect(card).toContainText('Ubicación: Jardín de la Filosofía, Parque Cancún');
+    if (course.termSessions) {
+      await expect(card).toContainText(schoolCoursePreviews[course.id].es.summary);
+      await expect(card).toContainText(`${schoolYearSessions(course.termSessions)} sesiones`);
+    } else await expect(card).not.toContainText('sesiones');
+    if (course.instructor) await expect(card).toContainText(`Docente: ${course.instructor}`);
+    else await expect(card).not.toContainText('Docente:');
   }
 
   const saturday = page.locator('section[aria-labelledby="horario-dia-6"]');
@@ -407,14 +463,23 @@ test('2027 clases pages show sheet descriptions, teachers, plans and the Saturda
   for (const course of schoolCourses) {
     await page.goto(`/clases/${course.id}`);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(course.title);
-    const teacher = course.instructor ? `Docente: ${course.instructor}` : 'Docente por confirmar';
-    await expect(page.getByText(teacher, { exact: true })).toBeVisible();
-    if (course.classPlanPending) await expect(page.getByText('Plan de clases pendiente', { exact: true })).toBeVisible();
-    else await expect(page.getByText('Plan de clases pendiente')).toHaveCount(0);
-    if (schoolCoursePreviews[course.id].es.credit) await expect(page.getByText(courseCredit, { exact: true })).toBeVisible();
+    const hero = page.locator('main section').first();
+    await expect(hero).toContainText('Cursos gratuitos');
+    await expect(hero).toContainText('Ubicación: Jardín de la Filosofía, Parque Cancún');
+    if (course.instructor) await expect(hero).toContainText(`Docente: ${course.instructor}`);
+    else await expect(hero).not.toContainText('Docente:');
+    if (schoolCoursePreviews[course.id]?.es.credit) await expect(page.getByText(courseCredit, { exact: true })).toBeVisible();
     else await expect(page.getByText(courseCredit)).toHaveCount(0);
-    await expect(page.getByText('Docente: Aída', { exact: true })).toHaveCount(0);
-    await expect(page.getByRole('link', { name: 'Inscribirme' })).toHaveAttribute('href', 'https://educacion.humanismoevolutivo.com/');
+    const signup = page.getByRole('link', { name: 'Inscribirme' });
+    if (isMinorsCourse(course.id)) {
+      await expect(signup).toHaveCount(0);
+      await expect(hero).toContainText('autorización por escrito');
+    } else await expect(signup).toHaveAttribute('href', EDUCATION_WAITLIST_URL);
+    if (!course.days) {
+      await expect(page.locator('main time')).toHaveCount(0);
+      await expect(page.locator('#course-sample')).toHaveCount(0);
+      continue;
+    }
     if (course.classPlanPending) {
       await expect(page.getByRole('heading', { name: 'Plan de clases', exact: true })).toHaveCount(0);
     } else {
@@ -483,13 +548,27 @@ test('November newsletter opens a dedicated edition and confirmation routes stil
   expect((await request.get('/boletin/abril-1999')).status()).toBe(404);
 });
 
+test('the question collection is separate from the introduction and preserves navigation', async ({ page }) => {
+  await page.goto('/51preguntas');
+  await page.getByRole('region', { name: 'Introducción', exact: true }).getByText('Ver la colección').click();
+  await expect(page).toHaveURL(/#coleccion$/);
+  const collection = page.getByRole('region', { name: 'Colección de preguntas' });
+  await expect(collection.locator('summary')).toHaveCount(51);
+  await page.goto(questionPath(publishedQuestions()[1]));
+  const nav = page.getByRole('navigation', { name: 'Navegación entre preguntas' });
+  await expect(nav.getByText('Pregunta anterior')).toBeVisible();
+  await expect(nav.getByText('Siguiente pregunta')).toBeVisible();
+});
+
 test('all question pages render their answer and show a video only when one is published', async ({ request }) => {
   for (const question of publishedQuestions()) {
     const response = await request.get(questionPath(question));
     expect(response.ok(), `Question ${question.number}`).toBe(true);
     const html = await response.text();
     expect(html).toContain('id="question-narration"');
-    expect(html.includes('<video'), `Video on question ${question.number}`).toBe(Boolean(question.videos?.length));
+    const mapped = questionPlayback(question.number);
+    expect(html.includes('<video'), `Video on question ${question.number}`).toBe(!mapped && Boolean(question.videos?.length));
+    if (mapped) expect(html).toContain('Cargar reproductor de YouTube');
     expect(html).not.toMatch(/question-video-notify|question-video-coming-soon|Avísenme cuando esté disponible/);
   }
 });
@@ -522,7 +601,7 @@ test('a denied clipboard request announces and focuses the canonical question li
 });
 
 test('Videos shows the complete library and can play a published question', async ({ page }) => {
-  const questionCount = publishedQuestions().reduce((count, question) => count + (question.videos?.length ?? 0), 0);
+  const questionCount = publishedQuestions().reduce((count, question) => count + (questionPlayback(question.number) ? 1 : question.videos?.length ?? 0), 0);
   await page.goto('/videos');
   const hero = page.locator('.design-video-hero-photo img');
   await expect(hero).toBeVisible();
@@ -534,5 +613,7 @@ test('Videos shows the complete library and can play a published question', asyn
   await page.getByRole('searchbox', { name: 'Buscar videos' }).fill('como se inicio el universo actual');
   await expect(cards).toHaveCount(1);
   await cards.first().getByRole('button', { name: /^Ver video/ }).click();
-  await expect(page.getByRole('dialog').locator('video')).toHaveAttribute('src', /pregunta_1\/horizontal\.mp4$/);
+  if (questionPlayback(1)) {
+    await expect(page.getByRole('dialog').getByText('Cargar reproductor de YouTube')).toBeVisible();
+  } else await expect(page.getByRole('dialog').locator('video')).toHaveAttribute('src', /pregunta_1\/horizontal\.mp4$/);
 });
